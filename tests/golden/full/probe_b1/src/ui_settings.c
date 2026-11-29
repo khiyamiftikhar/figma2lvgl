@@ -77,6 +77,9 @@ void ui_settings_init(void)
     s_settings.btn_ok.lv_obj = lv_button_create(s_settings.lv_screen);
     lv_obj_set_pos(s_settings.btn_ok.lv_obj, 100, 380);
     lv_obj_set_size(s_settings.btn_ok.lv_obj, 120, 44);
+    lv_obj_set_style_radius(s_settings.btn_ok.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_settings.btn_ok.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_settings.btn_ok.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_settings.btn_ok.lv_obj);
         lv_label_set_text(lbl, s_settings.btn_ok.label_text);

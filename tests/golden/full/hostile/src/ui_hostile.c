@@ -846,6 +846,9 @@ void ui_hostile_init(void)
     s_hostile.panel_a.btn_ok.lv_obj = lv_button_create(s_hostile.panel_a.lv_obj);
     lv_obj_set_pos(s_hostile.panel_a.btn_ok.lv_obj, 2, 2);
     lv_obj_set_size(s_hostile.panel_a.btn_ok.lv_obj, 40, 18);
+    lv_obj_set_style_radius(s_hostile.panel_a.btn_ok.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_hostile.panel_a.btn_ok.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_hostile.panel_a.btn_ok.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_hostile.panel_a.btn_ok.lv_obj);
         lv_label_set_text(lbl, s_hostile.panel_a.btn_ok.label_text);
@@ -877,6 +880,9 @@ void ui_hostile_init(void)
     s_hostile.panel_b.btn_ok.lv_obj = lv_button_create(s_hostile.panel_b.lv_obj);
     lv_obj_set_pos(s_hostile.panel_b.btn_ok.lv_obj, 2, 2);
     lv_obj_set_size(s_hostile.panel_b.btn_ok.lv_obj, 40, 18);
+    lv_obj_set_style_radius(s_hostile.panel_b.btn_ok.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_hostile.panel_b.btn_ok.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_hostile.panel_b.btn_ok.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_hostile.panel_b.btn_ok.lv_obj);
         lv_label_set_text(lbl, s_hostile.panel_b.btn_ok.label_text);
@@ -938,6 +944,9 @@ void ui_hostile_init(void)
     s_hostile.x.panel_c.btn_go.lv_obj = lv_button_create(s_hostile.x.panel_c.lv_obj);
     lv_obj_set_pos(s_hostile.x.panel_c.btn_go.lv_obj, 2, 2);
     lv_obj_set_size(s_hostile.x.panel_c.btn_go.lv_obj, 40, 18);
+    lv_obj_set_style_radius(s_hostile.x.panel_c.btn_go.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_hostile.x.panel_c.btn_go.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_hostile.x.panel_c.btn_go.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_hostile.x.panel_c.btn_go.lv_obj);
         lv_label_set_text(lbl, s_hostile.x.panel_c.btn_go.label_text);
@@ -953,6 +962,9 @@ void ui_hostile_init(void)
     s_hostile.y.panel_c.btn_go.lv_obj = lv_button_create(s_hostile.y.panel_c.lv_obj);
     lv_obj_set_pos(s_hostile.y.panel_c.btn_go.lv_obj, 2, 2);
     lv_obj_set_size(s_hostile.y.panel_c.btn_go.lv_obj, 40, 18);
+    lv_obj_set_style_radius(s_hostile.y.panel_c.btn_go.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_hostile.y.panel_c.btn_go.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_hostile.y.panel_c.btn_go.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_hostile.y.panel_c.btn_go.lv_obj);
         lv_label_set_text(lbl, s_hostile.y.panel_c.btn_go.label_text);

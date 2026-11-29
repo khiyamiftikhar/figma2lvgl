@@ -834,6 +834,9 @@ void ui_rules_init(void)
     s_rules.btn_ok.lv_obj = lv_button_create(s_rules.lv_screen);
     lv_obj_set_pos(s_rules.btn_ok.lv_obj, 4, 24);
     lv_obj_set_size(s_rules.btn_ok.lv_obj, 40, 20);
+    lv_obj_set_style_radius(s_rules.btn_ok.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_rules.btn_ok.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_rules.btn_ok.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_rules.btn_ok.lv_obj);
         lv_label_set_text(lbl, s_rules.btn_ok.label_text);
@@ -849,6 +852,9 @@ void ui_rules_init(void)
     s_rules.btn_next.lv_obj = lv_button_create(s_rules.lv_screen);
     lv_obj_set_pos(s_rules.btn_next.lv_obj, 48, 24);
     lv_obj_set_size(s_rules.btn_next.lv_obj, 40, 20);
+    lv_obj_set_style_radius(s_rules.btn_next.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_rules.btn_next.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_rules.btn_next.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_rules.btn_next.lv_obj);
         lv_label_set_text(lbl, s_rules.btn_next.label_text);
@@ -864,6 +870,9 @@ void ui_rules_init(void)
     s_rules.btnback.lv_obj = lv_button_create(s_rules.lv_screen);
     lv_obj_set_pos(s_rules.btnback.lv_obj, 92, 24);
     lv_obj_set_size(s_rules.btnback.lv_obj, 40, 20);
+    lv_obj_set_style_radius(s_rules.btnback.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_rules.btnback.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_rules.btnback.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_rules.btnback.lv_obj);
         lv_label_set_text(lbl, s_rules.btnback.label_text);
@@ -879,6 +888,9 @@ void ui_rules_init(void)
     s_rules.btn_press.lv_obj = lv_button_create(s_rules.lv_screen);
     lv_obj_set_pos(s_rules.btn_press.lv_obj, 136, 24);
     lv_obj_set_size(s_rules.btn_press.lv_obj, 40, 20);
+    lv_obj_set_style_radius(s_rules.btn_press.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_rules.btn_press.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_rules.btn_press.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_rules.btn_press.lv_obj);
         lv_label_set_text(lbl, s_rules.btn_press.label_text);
@@ -894,6 +906,9 @@ void ui_rules_init(void)
     s_rules.btn_save.lv_obj = lv_button_create(s_rules.lv_screen);
     lv_obj_set_pos(s_rules.btn_save.lv_obj, 180, 24);
     lv_obj_set_size(s_rules.btn_save.lv_obj, 40, 20);
+    lv_obj_set_style_radius(s_rules.btn_save.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_rules.btn_save.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_rules.btn_save.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_rules.btn_save.lv_obj);
         lv_label_set_text(lbl, s_rules.btn_save.label_text);
@@ -1021,6 +1036,9 @@ void ui_rules_init(void)
     s_rules.btn_inner.lv_obj = lv_button_create(s_rules.lv_screen);
     lv_obj_set_pos(s_rules.btn_inner.lv_obj, 14, 182);
     lv_obj_set_size(s_rules.btn_inner.lv_obj, 40, 20);
+    lv_obj_set_style_radius(s_rules.btn_inner.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_rules.btn_inner.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_rules.btn_inner.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_rules.btn_inner.lv_obj);
         lv_label_set_text(lbl, s_rules.btn_inner.label_text);
@@ -1047,6 +1065,9 @@ void ui_rules_init(void)
     s_rules.btn_slider.lv_obj = lv_button_create(s_rules.lv_screen);
     lv_obj_set_pos(s_rules.btn_slider.lv_obj, 4, 216);
     lv_obj_set_size(s_rules.btn_slider.lv_obj, 40, 20);
+    lv_obj_set_style_radius(s_rules.btn_slider.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_rules.btn_slider.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_rules.btn_slider.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_rules.btn_slider.lv_obj);
         lv_label_set_text(lbl, s_rules.btn_slider.label_text);
@@ -1062,6 +1083,9 @@ void ui_rules_init(void)
     s_rules.button_icon.lv_obj = lv_button_create(s_rules.lv_screen);
     lv_obj_set_pos(s_rules.button_icon.lv_obj, 48, 216);
     lv_obj_set_size(s_rules.button_icon.lv_obj, 40, 20);
+    lv_obj_set_style_radius(s_rules.button_icon.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_rules.button_icon.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_rules.button_icon.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_rules.button_icon.lv_obj);
         lv_label_set_text(lbl, s_rules.button_icon.label_text);
@@ -1185,6 +1209,9 @@ void ui_rules_init(void)
     s_rules.box_with_hidden_child.btn_shown.lv_obj = lv_button_create(s_rules.box_with_hidden_child.lv_obj);
     lv_obj_set_pos(s_rules.box_with_hidden_child.btn_shown.lv_obj, 4, 4);
     lv_obj_set_size(s_rules.box_with_hidden_child.btn_shown.lv_obj, 40, 20);
+    lv_obj_set_style_radius(s_rules.box_with_hidden_child.btn_shown.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_rules.box_with_hidden_child.btn_shown.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_rules.box_with_hidden_child.btn_shown.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_rules.box_with_hidden_child.btn_shown.lv_obj);
         lv_label_set_text(lbl, s_rules.box_with_hidden_child.btn_shown.label_text);
