@@ -39,6 +39,18 @@ pip install figma2lvgl
   Nothing is downloaded. For a different LVGL version, pass that version's
   `LVGLImage.py` with `--lvgl-tool`.
 
+### Upgrading from 0.7.x
+
+0.8.0 keeps every generated name and function. Screens look more like
+Figma ([CHANGELOG.md](CHANGELOG.md), 0.8.0 → Looks different): the screen
+takes its frame's fill, buttons lose LVGL's rounded corners and shadow
+(the pressed, focus and disabled looks stay), lists and grids draw only
+their Figma style and auto layout, and bars and sliders follow the Figma
+drawing. Bars and sliders now **start at the first number of their range**
+(0.7.0 started at 0); a Form B bar starts at the value its indicator shows.
+Check screens whose look your firmware depends on, and read the bar and
+slider guide below.
+
 ### Upgrading from 0.6.x
 
 0.7.0 keeps every generated name. Three things behave differently
@@ -303,15 +315,16 @@ Maps to:      lv_slider_create()
 
 #### Drawing bars and sliders in Figma
 
-*This is the convention for v0.8.0 (design doc 13 rev 3). Until 0.8.0 is
-released, figma2lvgl draws every bar and slider with LVGL's theme colours.*
-
-There are two ways to draw one. Pictures from the round 4 test fixtures:
+*Since 0.8.0 (design doc 13 rev 3).* There are two ways to draw one.
+Pictures from the test fixtures: Figma's export, then what LVGL draws from
+it.
 
 **Form A — one layer.** A rectangle (or frame without children) named as a
 bar or slider, with one fill: the colour of the filled part.
 
 ![Form A: one rectangle per bar or slider, on a light and a dark panel](docs/figma_guide/bars_form_a_figma.png)
+
+![The same frame drawn by LVGL: tracks at 25 %, bars at their first value](docs/figma_guide/bars_form_a_lvgl.png)
 
 - The filled part (indicator) is your fill; the track behind it is the same
   colour at 25 % opacity, so progress is always visible.
@@ -337,7 +350,14 @@ slider. Its own fill (and stroke) is the track. Inside it:
 
 ![Form B bars: 0 %, 30 %, 100 %, rounded, reversed, vertical](docs/figma_guide/bars_form_b_figma.png)
 
+![The same frame drawn by LVGL](docs/figma_guide/bars_form_b_lvgl.png)
+
+The blue bar is reversed (`_100_0`) and its indicator is drawn from the
+left, so LVGL keeps its edge and swaps the colours (see the rules below).
+
 ![Form B sliders: round and square knobs, horizontal and vertical](docs/figma_guide/sliders_form_b_figma.png)
+
+![The same frame drawn by LVGL](docs/figma_guide/sliders_form_b_lvgl.png)
 
 Rules that keep Form B predictable:
 
@@ -463,8 +483,27 @@ Styles applied in Figma are extracted and baked into the generated C struct.
 > design text needs it; longer text is cut, with a whole character
 > and escape at the end.
 
-> **Multiple fills** — only the first visible fill is used. If you layer
-> fills in Figma, set a single solid fill for the widget color.
+> **Multiple fills:** the topmost visible solid fill is used (Figma lists
+> fills bottom to top). Gradient and image fills aren't supported: they are
+> skipped with a warning.
+
+> **The screen** takes its frame's solid fill as its background. A frame
+> without a fill keeps LVGL's theme background.
+
+> **Buttons** are drawn as their Figma layer when untouched: no LVGL rounded
+> corners (Figma's corner radius if set), no shadow, no padding. LVGL's
+> theme still shows pressed (darker, slightly larger), focused, checked and
+> disabled.
+
+> **Lists and grids** draw only their Figma fill, stroke, radius and
+> opacity. The frame's auto layout sets the direction (vertical → column,
+> horizontal → row, wrap → wrapped), padding (Figma measures it from the
+> outer edge, so the border width is taken off) and gaps. Without auto
+> layout: no padding, no gaps, no layout.
+
+> **Strokes** are always drawn inside the layer. Figma can also draw them
+> centred on the edge or outside it; such a stroke differs by up to its
+> width (finding N38).
 
 #### Font Sizes
 
@@ -608,10 +647,14 @@ references; if not, the red pixels show where to look.
 
 `tests/fixtures/features/` holds one small Figma frame per feature (built by
 `tools/figma_fixture_plugin/round3/`) with Figma's own PNG of each frame,
-and `tests/fixtures/showcase/` a screen with everything, including features
+`tests/fixtures/styling/` the styling frames (round 4), and
+`tests/fixtures/showcase/` a screen with everything, including features
 not supported yet. CI prints, per frame, how many layers were generated and
-how close LVGL's render is to Figma's PNG (`tests/runtime/test_showcase.py`;
-information only, never a failure).
+how close LVGL's render is to Figma's PNG (`tests/runtime/test_showcase.py`).
+`tests/runtime/similarity_gate.json` sets, per frame, the similarity it
+must reach (with the reason) or a floor it must not fall below; frames that
+differ from Figma by design are named exceptions. A frame below its
+threshold or floor fails the run.
 
 The naming property tests use Hypothesis profiles: `ci` (50 examples, the
 default), `full` (200, compiled) and `nightly` (200, random seed). Pick one
