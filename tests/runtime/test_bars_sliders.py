@@ -159,11 +159,12 @@ def test_form_a_starts_at_the_first_endpoint(run):
 
 def test_form_b_value_from_the_drawn_length(run):
     out, _ = run
-    # Indicators: 0.01, 60, 200, 60 (of 200); reversed 100..0 with 60 of 200;
-    # vertical 48 and 160 of 160. Sliders: 60, 140, 0.01 of 200; 54 of 180.
+    # Indicators: 0.01, 60, 200, 60 (of 200); vertical 48 and 160 of 160.
+    # Reversed 100..0 with 60 of 200 drawn from the left: the edge is kept (70).
+    # Sliders: 60, 140, 0.01 of 200; 54 of 180.
     assert [_value(out, n) for n in ("empty_bar", "third_bar", "full_bar", "round_bar",
                                      "rev_bar", "tall_bar", "tall_round_bar")] \
-        == [0, 30, 100, 30, 30, 30, 100]
+        == [0, 30, 100, 30, 70, 30, 100]
     assert [_value(out, n) for n in ("round_slider", "square_slider", "empty_slider",
                                      "tall_slider")] == [30, 70, 0, 30]
 
@@ -236,14 +237,15 @@ def test_form_b_indicator_has_figma_length(run, name, horizontal, figma_from, fi
     assert (hits[0], len(hits)) == (figma_from, figma_len)
 
 
-def test_reversed_form_b_fills_figma_length_from_the_far_end(run):
-    """100..0: LVGL fills from the right; the length is Figma's 60 of 200."""
+def test_reversed_form_b_drawn_from_the_left_keeps_figma_edge(run):
+    """100..0, indicator drawn 0..60 from the left: LVGL fills from the
+    right, so the edge stays at 60 and the fill is 60..199 (doc 13 rev 3)."""
     out, frames = run
     x1, y1, x2, y2 = _box(out, "rev_bar")
     target = rgb565(0x1E, 0x88, 0xE5)
     mid = (y1 + y2) // 2
     hits = [x for x in range(x1, x2 + 1) if _px(frames, "f_bars_b", x, mid) == target]
-    assert (hits[0], hits[-1], len(hits)) == (x2 - 59, x2, 60)
+    assert (hits[0], hits[-1], len(hits)) == (x1 + 60, x2, 140)
 
 
 def _knob_pixels(out, frames, screen, name, slider_box_pad=16):

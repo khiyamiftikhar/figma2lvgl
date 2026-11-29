@@ -303,7 +303,7 @@ Maps to:      lv_slider_create()
 
 #### Drawing bars and sliders in Figma
 
-*This is the convention for v0.8.0 (design doc 13 rev 2). Until 0.8.0 is
+*This is the convention for v0.8.0 (design doc 13 rev 3). Until 0.8.0 is
 released, figma2lvgl draws every bar and slider with LVGL's theme colours.*
 
 There are two ways to draw one. Pictures from the round 4 test fixtures:
@@ -317,10 +317,12 @@ bar or slider, with one fill: the colour of the filled part.
   colour at 25 % opacity, so progress is always visible.
 - Corners follow the layer's corner radius (square if none).
 - A slider's knob is round, your colour, as tall as the slider is thick, so
-  it stays inside the rectangle.
-- It starts empty, at the first number of its range (`temp_bar_n20_50` at
-  −20, `drain_bar_100_0` at 100): one rectangle shows a colour, not a value.
-  Your code sets the value.
+  it never sticks out above or below (at the very ends of the range, LVGL
+  centres it on the end, so half of it is past the end).
+- It starts at the first number of its range: one rectangle shows a colour,
+  not a value, and your code sets the value. That's empty for a normal range
+  (`temp_bar_n20_50` at −20) and **full** for a reversed one
+  (`drain_bar_100_0` at 100, like a battery that drains).
 
 **Form B — track, indicator and knob as layers.** A frame named as a bar or
 slider. Its own fill (and stroke) is the track. Inside it:
@@ -328,7 +330,8 @@ slider. Its own fill (and stroke) is the track. Inside it:
 - a child named with the word `indicator`: the filled part's colour and
   corners. **Its length is the starting value:** an indicator drawn across
   30 % of the track starts the bar at 30 % of its range. Draw it from the
-  start: the left end, or the bottom end of a vertical bar.
+  end LVGL fills from: the left (or bottom) end for a normal range, the
+  **right (or top) end for a reversed range** such as `_100_0`.
 - for a slider, a child named with the word `knob`: its colour, size and
   shape (an ellipse gives a round knob).
 
@@ -338,7 +341,10 @@ slider. Its own fill (and stroke) is the track. Inside it:
 
 Rules that keep Form B predictable:
 
-- Only the indicator's **length** counts, not where it sits.
+- Only the indicator's **length** counts, not where it sits. The one
+  exception: a reversed bar's indicator drawn from the left (or bottom) end.
+  LVGL fills a reversed bar from the other end, so figma2lvgl keeps the
+  edge where you drew it, the colours on either side swap, and it warns.
 - No child named `indicator`: the only rectangle that isn't the knob is
   used. If there are several, the bar is drawn as Form A and figma2lvgl
   warns, naming them. Name your indicator to avoid this.

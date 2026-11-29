@@ -58,7 +58,7 @@ def test_halves_round_away_from_zero(x, expected):
 
 @pytest.mark.parametrize("first,second,f,expected", [
     (0, 100, 0.3, 30), (20, 80, 0.5, 50), (-50, 50, 0.25, -25),
-    (100, 0, 0.3, 30),          # reversed: LVGL fills 30 % (from the far end)
+    (100, 0, 0.3, 30),          # reversed, drawn at the far end: LVGL fills 30 % from there
     (0, 100, 0.005, 1),         # 0.5 rounds away from zero
     (-50, 50, 0.495, -1),       # -0.5 rounds away from zero
 ])
@@ -133,7 +133,8 @@ def test_hidden_indicator_doesnt_count():
 
 def test_zero_length_is_the_empty_end():
     assert _run(_bar(_rect("indicator", 0.01)))[0] == 0
-    assert _run(_bar(_rect("indicator", 0.01)), value_range=(100, 0))[0] == 0
+    # Reversed, drawn at the end LVGL fills from (right): empty.
+    assert _run(_bar(_rect("indicator", 0.01, x=199.99)), value_range=(100, 0))[0] == 0
 
 
 def test_longer_than_the_track_is_the_full_end_with_a_warning():
@@ -152,8 +153,54 @@ def test_vertical_uses_the_height():
     assert _run(xml)[0] == 30
 
 
-def test_reversed_range():
-    assert _run(_bar(_rect("indicator", 60)), value_range=(100, 0))[0] == 30
+# ── Reversed ranges (doc 13 rev 3): LVGL fills from the right, or the top ───
+
+NEAR_END_WARNING = ("Layer 'level_bar': indicator 'indicator' is drawn at the start of a "
+                    "reversed range; LVGL fills it from the other end, so the edge stays where "
+                    "it is drawn and the colours on either side swap. Draw it at the {} end to "
+                    "match.")
+
+
+def test_reversed_drawn_at_the_far_end_keeps_the_length():
+    # 60 of 200 against the right end: LVGL fills the same 60 from the right.
+    assert _run(_bar(_rect("indicator", 60, x=140)), value_range=(100, 0)) [0::2] == (30, [])
+
+
+def test_reversed_drawn_at_the_near_end_keeps_the_edge_and_warns():
+    # 60 of 200 from the left: the edge at 60 stays, LVGL fills 140 from the right.
+    value, _, warnings = _run(_bar(_rect("indicator", 60)), value_range=(100, 0))
+    assert (value, warnings) == (70, [NEAR_END_WARNING.format("right")])
+
+
+def test_reversed_full_length_is_full():
+    assert _run(_bar(_rect("indicator", 200)), value_range=(100, 0))[0::2] == (100, [])
+
+
+def test_reversed_zero_length_at_the_near_end_is_full():
+    value, _, warnings = _run(_bar(_rect("indicator", 0.01)), value_range=(100, 0))
+    assert (value, warnings) == (100, [NEAR_END_WARNING.format("right")])
+
+
+def test_reversed_in_the_middle_keeps_the_length():
+    assert _run(_bar(_rect("indicator", 60, x=70)), value_range=(100, 0))[0::2] == (30, [])
+
+
+def test_reversed_vertical():
+    def tall(y):
+        return _bar(_rect("indicator", None, w=20, h=48, y=y), w=20, h=160)
+    assert _run(tall(0), value_range=(100, 0))[0::2] == (30, [])       # top: far end
+    value, _, warnings = _run(tall(112), value_range=(100, 0))          # bottom: near end
+    assert (value, warnings) == (70, [NEAR_END_WARNING.format("top")])
+
+
+def test_reversed_negative_range():
+    assert _run(_bar(_rect("indicator", 50, x=150)), value_range=(50, -50))[0] == -25
+    assert _run(_bar(_rect("indicator", 50)), value_range=(50, -50))[0] == 25
+
+
+def test_normal_range_ignores_the_position():
+    for x in (0, 70, 140):
+        assert _run(_bar(_rect("indicator", 60, x=x)))[0::2] == (30, [])
 
 
 def test_offset_and_negative_ranges():
@@ -215,7 +262,7 @@ def test_every_ignored_child_is_named():
     assert [w.split("'")[3] for w in warnings] == ["50 %", "tick", "deco"]
 
 
-def test_round4_fixture_warns_nothing(caplog):
+def test_round4_fixture_warnings(caplog):
     from figma2lvgl.core.figma_parser import parse_screen
     from figma2lvgl.core.xml_input import read_design, screen_frames
     from tests.golden_cases import CASES
@@ -224,8 +271,12 @@ def test_round4_fixture_warns_nothing(caplog):
         for frame in screen_frames(root):
             if frame.get("name") in ("f_bars_a", "f_bars_b", "f_sliders_b"):
                 parse_screen(frame)
+    # Only the reversed bar drawn from the left warns (doc 13 rev 3).
     assert [r.getMessage() for r in caplog.records if "indicator" in r.getMessage()
-            or "ignored" in r.getMessage()] == []
+            or "ignored" in r.getMessage()] == [
+        "In screen 'f_bars_b': Layer 'rev_bar_100_0': indicator 'indicator' is drawn at the "
+        "start of a reversed range; LVGL fills it from the other end, so the edge stays where "
+        "it is drawn and the colours on either side swap. Draw it at the right end to match."]
 
 
 def test_parsed_style_parts_start_empty():
