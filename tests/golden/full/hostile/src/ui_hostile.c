@@ -657,6 +657,8 @@ void ui_hostile_init(void)
     if (s_hostile.lv_screen)
         return;
     s_hostile.lv_screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(s_hostile.lv_screen, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(s_hostile.lv_screen, 255, LV_PART_MAIN);
 
     /* label_2nd_row (label) */
     s_hostile.label_2nd_row.lv_obj = lv_label_create(s_hostile.lv_screen);

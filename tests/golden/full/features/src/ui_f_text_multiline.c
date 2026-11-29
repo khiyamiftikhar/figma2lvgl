@@ -110,6 +110,8 @@ void ui_f_text_multiline_init(void)
     if (s_f_text_multiline.lv_screen)
         return;
     s_f_text_multiline.lv_screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(s_f_text_multiline.lv_screen, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(s_f_text_multiline.lv_screen, 255, LV_PART_MAIN);
 
     /* lines (label) */
     s_f_text_multiline.lines.lv_obj = lv_label_create(s_f_text_multiline.lv_screen);

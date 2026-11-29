@@ -70,6 +70,8 @@ void ui_settings_init(void)
     if (s_settings.lv_screen)
         return;
     s_settings.lv_screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(s_settings.lv_screen, lv_color_hex(0x000000), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(s_settings.lv_screen, 255, LV_PART_MAIN);
 
     /* btn_ok (button) */
     s_settings.btn_ok.lv_obj = lv_button_create(s_settings.lv_screen);

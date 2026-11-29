@@ -125,11 +125,37 @@ def _emit_node_init(node: ParsedNode, path: str, parent_lv: str) -> str:
         lines += [
             f"    /* {node.id} (dynamic container — firmware fills at runtime) */",
             f"    {path}.lv_obj = lv_obj_create({parent_lv});",
+            # Drawn like a panel: no theme card (doc 13 rev 2, 3.4; N31).
+            f"    lv_obj_remove_style_all({path}.lv_obj);",
             f"    lv_obj_set_pos({path}.lv_obj, {node.x}, {node.y});",
             f"    lv_obj_set_size({path}.lv_obj, {node.w}, {node.h});",
             f"    lv_obj_set_scrollbar_mode({path}.lv_obj, LV_SCROLLBAR_MODE_AUTO);",
-            f"    ui_apply_style({path}.lv_obj, UI_CHILD_PANEL, &{path}.style);",
         ]
+        if node.style.box.bg_color is not None and node.style.box.bg_opa is None:
+            lines.append(f"    lv_obj_set_style_bg_opa({path}.lv_obj, LV_OPA_COVER, LV_PART_MAIN);")
+        lines.append(f"    ui_apply_style({path}.lv_obj, UI_CHILD_PANEL, &{path}.style);")
+        lay = node.layout
+        if lay:
+            # Figma auto layout: items the application adds flow like Figma's.
+            flow = {("VERTICAL", False): "LV_FLEX_FLOW_COLUMN", ("VERTICAL", True): "LV_FLEX_FLOW_COLUMN_WRAP",
+                    ("HORIZONTAL", False): "LV_FLEX_FLOW_ROW", ("HORIZONTAL", True): "LV_FLEX_FLOW_ROW_WRAP"}
+            vertical = lay["flow"] == "VERTICAL"
+            row_gap, col_gap = ((lay["gap"], lay["cross_gap"]) if vertical
+                                else (lay["cross_gap"], lay["gap"]))
+            # Figma measures padding from the frame's edge and doesn't let an
+            # inside stroke push the items; LVGL's padding starts inside the
+            # border, so the border width comes off.
+            bw = node.style.box.border_width or 0
+            l, r, t, b = (max(0, p - bw) for p in lay["pad"])
+            lines += [
+                f"    lv_obj_set_flex_flow({path}.lv_obj, {flow[(lay['flow'], lay['wrap'])]});",
+                f"    lv_obj_set_style_pad_left({path}.lv_obj, {l}, LV_PART_MAIN);",
+                f"    lv_obj_set_style_pad_right({path}.lv_obj, {r}, LV_PART_MAIN);",
+                f"    lv_obj_set_style_pad_top({path}.lv_obj, {t}, LV_PART_MAIN);",
+                f"    lv_obj_set_style_pad_bottom({path}.lv_obj, {b}, LV_PART_MAIN);",
+                f"    lv_obj_set_style_pad_row({path}.lv_obj, {row_gap}, LV_PART_MAIN);",
+                f"    lv_obj_set_style_pad_column({path}.lv_obj, {col_gap}, LV_PART_MAIN);",
+            ]
 
     return "\n".join(lines)
 

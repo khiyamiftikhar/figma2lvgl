@@ -9,7 +9,9 @@
  "enforce_thresholds": false,
  "frames": {
   "showcase/showcase": {
-   "baseline": 0.8386
+   "baseline": 0.8386,
+   "floor": 0.8355,
+   "floor_reason": "investigated in v0.8.0 PR 2: the screen became Figma's white; antialiased edge pixels Figma draws faintly (text, rounded and rotated edges) and LVGL doesn't had matched the theme's grey background by chance; no styling difference"
   },
   "features/f_button_style": {
    "baseline": 0.9653,
@@ -39,10 +41,14 @@
    "baseline": 0.9995
   },
   "features/f_text_sizes": {
-   "baseline": 0.8827
+   "baseline": 0.8827,
+   "floor": 0.8811,
+   "floor_reason": "investigated in v0.8.0 PR 2: the screen became Figma's white; antialiased edge pixels Figma draws faintly (text, rounded and rotated edges) and LVGL doesn't had matched the theme's grey background by chance; no styling difference"
   },
   "features/f_text_multiline": {
-   "baseline": 0.9298
+   "baseline": 0.9298,
+   "floor": 0.9278,
+   "floor_reason": "investigated in v0.8.0 PR 2: the screen became Figma's white; antialiased edge pixels Figma draws faintly (text, rounded and rotated edges) and LVGL doesn't had matched the theme's grey background by chance; no styling difference"
   },
   "features/f_opacity": {
    "baseline": 0.9148
@@ -51,7 +57,9 @@
    "baseline": 0.9922
   },
   "features/f_rotated": {
-   "baseline": 0.8581
+   "baseline": 0.8581,
+   "floor": 0.8577,
+   "floor_reason": "investigated in v0.8.0 PR 2: the screen became Figma's white; antialiased edge pixels Figma draws faintly (text, rounded and rotated edges) and LVGL doesn't had matched the theme's grey background by chance; no styling difference"
   },
   "features/f_list": {
    "baseline": 0.8651,
@@ -85,12 +93,16 @@
   "styling/f_bars_b": {
    "baseline": 0.7098,
    "threshold": 0.97,
-   "reason": "Form B: track, indicator and start value as drawn"
+   "reason": "Form B: track, indicator and start value as drawn",
+   "floor": 0.7097,
+   "floor_reason": "investigated in v0.8.0 PR 2: the screen became Figma's white; antialiased edge pixels Figma draws faintly (text, rounded and rotated edges) and LVGL doesn't had matched the theme's grey background by chance; no styling difference"
   },
   "styling/f_sliders_b": {
    "baseline": 0.8548,
    "threshold": 0.95,
-   "reason": "Form B with knobs; knob antialiasing differs"
+   "reason": "Form B with knobs; knob antialiasing differs",
+   "floor": 0.8547,
+   "floor_reason": "investigated in v0.8.0 PR 2: the screen became Figma's white; antialiased edge pixels Figma draws faintly (text, rounded and rotated edges) and LVGL doesn't had matched the theme's grey background by chance; no styling difference"
   },
   "styling/f_list_layout": {
    "baseline": 0.9719,

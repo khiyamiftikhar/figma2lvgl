@@ -126,6 +126,8 @@ void ui_f_sliders_init(void)
     if (s_f_sliders.lv_screen)
         return;
     s_f_sliders.lv_screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(s_f_sliders.lv_screen, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(s_f_sliders.lv_screen, 255, LV_PART_MAIN);
 
     /* slider_h (slider) */
     s_f_sliders.slider_h.lv_obj = lv_slider_create(s_f_sliders.lv_screen);

@@ -295,6 +295,8 @@ void ui_f_bars_b_init(void)
     if (s_f_bars_b.lv_screen)
         return;
     s_f_bars_b.lv_screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(s_f_bars_b.lv_screen, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(s_f_bars_b.lv_screen, 255, LV_PART_MAIN);
 
     /* empty_bar (bar) */
     s_f_bars_b.empty_bar.lv_obj = lv_bar_create(s_f_bars_b.lv_screen);

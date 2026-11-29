@@ -7,6 +7,9 @@ allowed to drop, each with its reason.
 
 - Always: no frame's similarity goes below its baseline, except the named
   exceptions (rendering is deterministic, so the only slack is rounding).
+  A frame whose drop was investigated and found unrelated to styling has
+  a "floor" (the measured value) with the investigation as its reason; it
+  must not go below that.
 - With "enforce_thresholds" true (set by the release PR): every targeted
   frame reaches its threshold.
 
@@ -41,9 +44,10 @@ def test_similarity_gate(case, lvgl, tmp_path):
             problems.append(f"{key}: no baseline in similarity_gate.json")
             continue
         seen.add(key)
-        if sim < entry["baseline"] - ROUNDING and "exception" not in entry:
-            problems.append(f"{key}: similarity {sim:.4f} is below its baseline "
-                            f"{entry['baseline']:.4f}")
+        lowest = entry.get("floor", entry["baseline"])
+        if sim < lowest - ROUNDING and "exception" not in entry:
+            problems.append(f"{key}: similarity {sim:.4f} is below its "
+                            f"{'floor' if 'floor' in entry else 'baseline'} {lowest:.4f}")
         if GATE["enforce_thresholds"] and "threshold" in entry and sim < entry["threshold"]:
             problems.append(f"{key}: similarity {sim:.4f} is below its threshold "
                             f"{entry['threshold']:.2f} ({entry['reason']})")

@@ -139,6 +139,8 @@ void ui_home_screen_init(void)
     if (s_home_screen.lv_screen)
         return;
     s_home_screen.lv_screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(s_home_screen.lv_screen, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(s_home_screen.lv_screen, 255, LV_PART_MAIN);
 
     /* label_ap_ssid (label) */
     s_home_screen.label_ap_ssid.lv_obj = lv_label_create(s_home_screen.lv_screen);

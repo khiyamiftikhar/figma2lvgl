@@ -185,6 +185,8 @@ void ui_f_button_style_init(void)
     if (s_f_button_style.lv_screen)
         return;
     s_f_button_style.lv_screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(s_f_button_style.lv_screen, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(s_f_button_style.lv_screen, 255, LV_PART_MAIN);
 
     /* btn_square (button) */
     s_f_button_style.btn_square.lv_obj = lv_button_create(s_f_button_style.lv_screen);

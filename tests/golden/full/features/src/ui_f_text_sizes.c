@@ -488,6 +488,8 @@ void ui_f_text_sizes_init(void)
     if (s_f_text_sizes.lv_screen)
         return;
     s_f_text_sizes.lv_screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(s_f_text_sizes.lv_screen, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(s_f_text_sizes.lv_screen, 255, LV_PART_MAIN);
 
     /* size_8 (label) */
     s_f_text_sizes.size_8.lv_obj = lv_label_create(s_f_text_sizes.lv_screen);

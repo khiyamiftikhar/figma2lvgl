@@ -475,6 +475,8 @@ void ui_showcase_init(void)
     if (s_showcase.lv_screen)
         return;
     s_showcase.lv_screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(s_showcase.lv_screen, lv_color_hex(0xFAFAFA), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(s_showcase.lv_screen, 255, LV_PART_MAIN);
 
     /* panel_top (panel) */
     s_showcase.panel_top.lv_obj = lv_obj_create(s_showcase.lv_screen);
@@ -558,9 +560,11 @@ void ui_showcase_init(void)
 
     /* list_devices (dynamic container — firmware fills at runtime) */
     s_showcase.list_devices.lv_obj = lv_obj_create(s_showcase.lv_screen);
+    lv_obj_remove_style_all(s_showcase.list_devices.lv_obj);
     lv_obj_set_pos(s_showcase.list_devices.lv_obj, 12, 268);
     lv_obj_set_size(s_showcase.list_devices.lv_obj, 210, 44);
     lv_obj_set_scrollbar_mode(s_showcase.list_devices.lv_obj, LV_SCROLLBAR_MODE_AUTO);
+    lv_obj_set_style_bg_opa(s_showcase.list_devices.lv_obj, LV_OPA_COVER, LV_PART_MAIN);
     ui_apply_style(s_showcase.list_devices.lv_obj, UI_CHILD_PANEL, &s_showcase.list_devices.style);
 
     /* panel_dim (panel) */

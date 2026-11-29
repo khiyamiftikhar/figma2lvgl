@@ -68,6 +68,8 @@ void ui_style_2_init(void)
     if (s_style_2.lv_screen)
         return;
     s_style_2.lv_screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(s_style_2.lv_screen, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(s_style_2.lv_screen, 255, LV_PART_MAIN);
 
     /* caption (label) */
     s_style_2.caption.lv_obj = lv_label_create(s_style_2.lv_screen);

@@ -79,6 +79,8 @@ void ui_f_rotated_init(void)
     if (s_f_rotated.lv_screen)
         return;
     s_f_rotated.lv_screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(s_f_rotated.lv_screen, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(s_f_rotated.lv_screen, 255, LV_PART_MAIN);
 
     /* box_rotated (panel) */
     s_f_rotated.box_rotated.lv_obj = lv_obj_create(s_f_rotated.lv_screen);

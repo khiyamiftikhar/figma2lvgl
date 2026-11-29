@@ -30,12 +30,24 @@ def _hex_to_int(hex_color: str):
 
 
 def _first_visible_fill(node):
+    """The topmost visible solid fill (design doc 13 rev 2, 3.1).
+
+    The exporter lists fills bottom to top (Figma's order; checked with the
+    round 4 two-fill frame), so the topmost is the last. A gradient or image
+    fill isn't supported: it is skipped with a warning and the next visible
+    solid fill below it is used."""
     fills = node.find("fills")
     if fills is None:
         return None
-    for fill in fills.findall("fill"):
-        if fill.attrib.get("visible", "true").lower() != "false":
-            return fill
+    for fill in reversed(fills.findall("fill")):
+        if fill.attrib.get("visible", "true").lower() == "false":
+            continue
+        kind = fill.attrib.get("type", "SOLID")
+        if kind != "SOLID":
+            logger.warning("Layer '%s': %s fill not supported; ignored",
+                           node.attrib.get("name", "?"), kind.lower())
+            continue
+        return fill
     return None
 
 
@@ -196,6 +208,7 @@ class ParsedNode:
         self.children        = children if children is not None else []
         self.event_modifiers = event_modifiers if event_modifiers is not None else []
         self.clips           = clips
+        self.layout          = None   # DYNAMIC: Figma auto layout (doc 13, 3.4)
         self.design_text     = None   # labels and buttons: Figma's text, uncut
         self.text_size       = 0      # bytes the design text needs, with its NUL (Q17)
         self.layer:        str = id          # Figma layer name, for messages
@@ -248,6 +261,23 @@ def _find_button_text_node(button_xml):
             if child.tag == "Text":
                 return child
     return None
+
+
+def _auto_layout(node):
+    """A list's or grid's Figma auto layout (design doc 13 rev 2, 3.4), or
+    None without one: flow, padding, and the gaps between items (itemSpacing
+    along the flow; counterAxisSpacing between wrapped lines, else
+    itemSpacing)."""
+    mode = node.attrib.get("layoutMode")
+    if mode not in ("VERTICAL", "HORIZONTAL"):
+        return None
+    num = lambda key, default=0: int(round(float(node.attrib.get(key, default))))
+    gap = num("itemSpacing")
+    return {
+        "flow": mode, "wrap": node.attrib.get("layoutWrap") == "WRAP",
+        "pad": (num("paddingLeft"), num("paddingRight"), num("paddingTop"), num("paddingBottom")),
+        "gap": gap, "cross_gap": num("counterAxisSpacing", gap),
+    }
 
 
 # ── Recursive children parser ─────────────────────────────────────────────────
@@ -426,6 +456,8 @@ def _parse_children(parent_xml, screen_name: str, depth: int, counters,
                                and child_xml.attrib.get("clipsContent", "").lower() == "true"),
         ))
         result[-1].design_text = design_text
+        if wtype == WidgetType.DYNAMIC:
+            result[-1].layout = _auto_layout(child_xml)
         if design_text is not None:
             result[-1].text_size = text_bytes(design_text or text_content) + 1
         result[-1].layer        = name
@@ -447,6 +479,8 @@ class ParsedScreen:
         self.snake    = snake if snake is not None else to_snake_case(name)
         self.children: list[ParsedNode] = []
         self.symbols:  dict = {}         # "init", "load", "deinit" (assign_design_symbols)
+        self.bg_color: int | None = None  # the frame's fill (doc 13, 3.1); None: theme's
+        self.bg_opa:   int | None = None
 
     def get_required_assets(self) -> list[str]:
         """Return IDs of all IMAGE nodes (need matching PNG files)."""
@@ -491,6 +525,11 @@ def _claim_members(nodes, screen_name: str) -> None:
 def parse_screen(frame_node, snake: str | None = None) -> ParsedScreen:
     frame_name = frame_node.attrib.get("name", "unnamed")
     screen     = ParsedScreen(frame_name, snake)
+    fill = _first_visible_fill(frame_node)
+    if fill is not None:
+        screen.bg_color = _hex_to_int(fill.attrib.get("color"))
+        opa = fill.attrib.get("opacity")
+        screen.bg_opa = round(float(opa) * 255) if opa is not None else 255
     counters   = naming.Counters()
     screen.children = _parse_children(frame_node, frame_name, depth=0, counters=counters)
     _claim_members(screen.children, frame_name)
