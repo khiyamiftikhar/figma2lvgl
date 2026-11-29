@@ -47,7 +47,8 @@ static struct {
 } s_f_bars = {
     .level_bar = {
         .style = {
-            .box = { .has_bg = true, .bg = 0x4CAF50 }
+            .box = { .has_bg = true, .bg = 0x4CAF50 },
+            .parts = { .has_track_opa = true, .track_opa = 64, .has_indic_bg = true, .indic_bg = 0x4CAF50, .has_indic_opa = true, .indic_opa = 255 }
         },
         .value = 0,
         .min   = 0,
@@ -55,7 +56,8 @@ static struct {
     },
     .volume_bar = {
         .style = {
-            .box = { .has_bg = true, .bg = 0x2196F3 }
+            .box = { .has_bg = true, .bg = 0x2196F3 },
+            .parts = { .has_track_opa = true, .track_opa = 64, .has_indic_bg = true, .indic_bg = 0x2196F3, .has_indic_opa = true, .indic_opa = 255 }
         },
         .value = 0,
         .min   = 0,
@@ -63,23 +65,26 @@ static struct {
     },
     .drain_bar = {
         .style = {
-            .box = { .has_bg = true, .bg = 0xFF9800 }
+            .box = { .has_bg = true, .bg = 0xFF9800 },
+            .parts = { .has_track_opa = true, .track_opa = 64, .has_indic_bg = true, .indic_bg = 0xFF9800, .has_indic_opa = true, .indic_opa = 255 }
         },
-        .value = 0,
+        .value = 100,
         .min   = 100,
         .max   = 0,
     },
     .temp_bar = {
         .style = {
-            .box = { .has_bg = true, .bg = 0xE91E63 }
+            .box = { .has_bg = true, .bg = 0xE91E63 },
+            .parts = { .has_track_opa = true, .track_opa = 64, .has_indic_bg = true, .indic_bg = 0xE91E63, .has_indic_opa = true, .indic_opa = 255 }
         },
-        .value = 0,
+        .value = -20,
         .min   = -20,
         .max   = 50,
     },
     .tall_bar = {
         .style = {
-            .box = { .has_bg = true, .bg = 0x795548 }
+            .box = { .has_bg = true, .bg = 0x795548 },
+            .parts = { .has_track_opa = true, .track_opa = 64, .has_indic_bg = true, .indic_bg = 0x795548, .has_indic_opa = true, .indic_opa = 255 }
         },
         .value = 0,
         .min   = 0,

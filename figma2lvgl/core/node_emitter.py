@@ -15,6 +15,11 @@ _ALIGN_MAP = {
 
 # ── Style block renderer ──────────────────────────────────────────────────────
 
+def _radius(r: int) -> str:
+    from figma2lvgl.core.figma_parser import RADIUS_CIRCLE
+    return "LV_RADIUS_CIRCLE" if r == RADIUS_CIRCLE else str(r)
+
+
 def render_style_init(style: ParsedStyle, indent: str = "        ") -> str:
     """Emit the .style = { ... } initializer fragment for a node."""
     if style.is_empty():
@@ -38,6 +43,17 @@ def render_style_init(style: ParsedStyle, indent: str = "        ") -> str:
     e = style.effects
     if e.opacity is not None: effect_fields += [".has_opacity = true", f".opacity = {e.opacity}"]
 
+    part_fields = []
+    p = style.parts
+    if p.track_opa    is not None: part_fields += [".has_track_opa = true",    f".track_opa = {p.track_opa}"]
+    if p.indic_color  is not None: part_fields += [".has_indic_bg = true",     f".indic_bg = 0x{p.indic_color:06X}"]
+    if p.indic_opa    is not None: part_fields += [".has_indic_opa = true",    f".indic_opa = {p.indic_opa}"]
+    if p.indic_radius is not None: part_fields += [".has_indic_radius = true", f".indic_radius = {_radius(p.indic_radius)}"]
+    if p.knob_color   is not None: part_fields += [".has_knob_bg = true",      f".knob_bg = 0x{p.knob_color:06X}"]
+    if p.knob_radius  is not None: part_fields += [".has_knob_radius = true",  f".knob_radius = {_radius(p.knob_radius)}"]
+    if p.knob_pad     is not None: part_fields += [".has_knob_pad = true",
+                                                   ".knob_pad = {{ {}, {}, {}, {} }}".format(*p.knob_pad)]
+
     parts = []
     if box_fields:
         parts.append(f".box = {{ {', '.join(box_fields)} }}")
@@ -45,6 +61,8 @@ def render_style_init(style: ParsedStyle, indent: str = "        ") -> str:
         parts.append(f".text = {{ {', '.join(text_fields)} }}")
     if effect_fields:
         parts.append(f".effects = {{ {', '.join(effect_fields)} }}")
+    if part_fields:
+        parts.append(f".parts = {{ {', '.join(part_fields)} }}")
 
     if not parts:
         return f"{indent}.style = {{0}},"
@@ -147,12 +165,12 @@ def emit_node_initializer(node: ParsedNode, indent: str = "    ") -> str:
         lines.append(f"{indent}.src = &{node.asset_name or node.id},")
 
     elif wt == WidgetType.SLIDER:
-        lines.append(f"{indent}.value = 0,")
+        lines.append(f"{indent}.value = {node.start_value},")
         lines.append(f"{indent}.min   = {node.slider_min},")
         lines.append(f"{indent}.max   = {node.slider_max},")
 
     elif wt == WidgetType.BAR:
-        lines.append(f"{indent}.value = 0,")
+        lines.append(f"{indent}.value = {node.start_value},")
         lines.append(f"{indent}.min   = {node.bar_min},")
         lines.append(f"{indent}.max   = {node.bar_max},")
 

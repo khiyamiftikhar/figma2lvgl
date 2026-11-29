@@ -84,10 +84,30 @@ typedef struct {
     uint8_t opacity;
 } ui_style_effects_t;
 
+// A bar's or slider's parts (design doc 13, 3.3). The main part's colour
+// is box.bg; track_opa is its opacity. Corners not set by the design are 0.
+typedef struct {
+    bool        has_track_opa;
+    uint8_t     track_opa;
+    bool        has_indic_bg;
+    uint32_t    indic_bg;
+    bool        has_indic_opa;
+    uint8_t     indic_opa;
+    bool        has_indic_radius;
+    lv_coord_t  indic_radius;
+    bool        has_knob_bg;
+    uint32_t    knob_bg;
+    bool        has_knob_radius;
+    lv_coord_t  knob_radius;
+    bool        has_knob_pad;
+    lv_coord_t  knob_pad[4];     // left, right, top, bottom
+} ui_style_parts_t;
+
 typedef struct {
     ui_style_box_t     box;
     ui_style_text_t    text;
     ui_style_effects_t effects;
+    ui_style_parts_t   parts;
 } ui_style_t;
 
 

@@ -61,7 +61,8 @@ static struct {
 } s_f_bars_b = {
     .empty_bar = {
         .style = {
-            .box = { .has_bg = true, .bg = 0xE0E0E0 }
+            .box = { .has_bg = true, .bg = 0xE0E0E0 },
+            .parts = { .has_track_opa = true, .track_opa = 255, .has_indic_bg = true, .indic_bg = 0x43A047, .has_indic_opa = true, .indic_opa = 255 }
         },
         .value = 0,
         .min   = 0,
@@ -69,49 +70,55 @@ static struct {
     },
     .third_bar = {
         .style = {
-            .box = { .has_bg = true, .bg = 0xE0E0E0 }
+            .box = { .has_bg = true, .bg = 0xE0E0E0 },
+            .parts = { .has_track_opa = true, .track_opa = 255, .has_indic_bg = true, .indic_bg = 0x43A047, .has_indic_opa = true, .indic_opa = 255 }
         },
-        .value = 0,
+        .value = 30,
         .min   = 0,
         .max   = 100,
     },
     .full_bar = {
         .style = {
-            .box = { .has_bg = true, .bg = 0xE0E0E0 }
+            .box = { .has_bg = true, .bg = 0xE0E0E0 },
+            .parts = { .has_track_opa = true, .track_opa = 255, .has_indic_bg = true, .indic_bg = 0x43A047, .has_indic_opa = true, .indic_opa = 255 }
         },
-        .value = 0,
+        .value = 100,
         .min   = 0,
         .max   = 100,
     },
     .round_bar = {
         .style = {
-            .box = { .has_bg = true, .bg = 0xFFE0B2, .has_radius = true, .radius = 8 }
+            .box = { .has_bg = true, .bg = 0xFFE0B2, .has_radius = true, .radius = 8 },
+            .parts = { .has_track_opa = true, .track_opa = 255, .has_indic_bg = true, .indic_bg = 0xFB8C00, .has_indic_opa = true, .indic_opa = 255, .has_indic_radius = true, .indic_radius = 8 }
         },
-        .value = 0,
+        .value = 30,
         .min   = 0,
         .max   = 100,
     },
     .rev_bar = {
         .style = {
-            .box = { .has_bg = true, .bg = 0xE3F2FD }
+            .box = { .has_bg = true, .bg = 0xE3F2FD },
+            .parts = { .has_track_opa = true, .track_opa = 255, .has_indic_bg = true, .indic_bg = 0x1E88E5, .has_indic_opa = true, .indic_opa = 255 }
         },
-        .value = 0,
+        .value = 30,
         .min   = 100,
         .max   = 0,
     },
     .tall_bar = {
         .style = {
-            .box = { .has_bg = true, .bg = 0xE0E0E0 }
+            .box = { .has_bg = true, .bg = 0xE0E0E0 },
+            .parts = { .has_track_opa = true, .track_opa = 255, .has_indic_bg = true, .indic_bg = 0x8E24AA, .has_indic_opa = true, .indic_opa = 255 }
         },
-        .value = 0,
+        .value = 30,
         .min   = 0,
         .max   = 100,
     },
     .tall_round_bar = {
         .style = {
-            .box = { .has_bg = true, .bg = 0xE0E0E0, .has_radius = true, .radius = 10 }
+            .box = { .has_bg = true, .bg = 0xE0E0E0, .has_radius = true, .radius = 10 },
+            .parts = { .has_track_opa = true, .track_opa = 255, .has_indic_bg = true, .indic_bg = 0x8E24AA, .has_indic_opa = true, .indic_opa = 255, .has_indic_radius = true, .indic_radius = 10 }
         },
-        .value = 0,
+        .value = 100,
         .min   = 0,
         .max   = 100,
     },

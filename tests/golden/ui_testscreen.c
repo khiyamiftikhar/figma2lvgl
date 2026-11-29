@@ -51,7 +51,8 @@ static struct {
     },
     .battery_bar = {
         .style = {
-            .box = { .has_bg = true, .bg = 0x4CAF50 }
+            .box = { .has_bg = true, .bg = 0x4CAF50 },
+            .parts = { .has_track_opa = true, .track_opa = 64, .has_indic_bg = true, .indic_bg = 0x4CAF50, .has_indic_opa = true, .indic_opa = 255 }
         },
         .value = 0,
         .min   = 0,

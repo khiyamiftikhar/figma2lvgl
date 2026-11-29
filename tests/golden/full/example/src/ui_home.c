@@ -60,7 +60,8 @@ static struct {
     },
     .bar = {
         .style = {
-            .box = { .has_bg = true, .bg = 0x7AFF3C }
+            .box = { .has_bg = true, .bg = 0x7AFF3C },
+            .parts = { .has_track_opa = true, .track_opa = 64, .has_indic_bg = true, .indic_bg = 0x7AFF3C, .has_indic_opa = true, .indic_opa = 255 }
         },
         .value = 0,
         .min   = 0,
