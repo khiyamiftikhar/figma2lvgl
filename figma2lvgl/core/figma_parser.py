@@ -221,7 +221,8 @@ def _is_ellipse(node) -> bool:
 
 
 def value_from_length(first: int, second: int, fraction: float) -> int:
-    """The value whose drawn indicator has this fraction of the track's length.
+    """The value whose drawn indicator has this fraction of the track's length
+    (for a reversed range: an indicator drawn at the end LVGL fills from).
 
     LVGL 9.3 draws a value v of a range with ends lo < hi as a fill of
     (v - lo) / (hi - lo) of the track, from the left (bottom) for a normal
@@ -317,7 +318,26 @@ def bar_parts(xml, wtype, style, w: int, h: int, value_range, warn) -> int:
         warn(f"Layer '{layer}': indicator '{indicator.attrib.get('name', '')}' is longer than "
              f"the track; the value is the end of the range.")
     fraction = min(max(length / track, 0.0), 1.0) if track > 0 else 0.0
+    if first > second and _drawn_at_near_end(indicator, hor, track, length):
+        # A reversed range fills from the far end (right, or top). Drawn
+        # from the near end, the indicator's edge is kept where it is drawn,
+        # and the colours on either side of it swap (doc 13 rev 3, 3.3).
+        warn(f"Layer '{layer}': indicator '{indicator.attrib.get('name', '')}' is drawn at the "
+             f"start of a reversed range; LVGL fills it from the other end, so the edge stays "
+             f"where it is drawn and the colours on either side swap. Draw it at the "
+             f"{'right' if hor else 'top'} end to match.")
+        return round_half_away(first + fraction * (second - first))
     return value_from_length(first, second, fraction)
+
+
+def _drawn_at_near_end(indicator, hor: bool, track: float, length: float) -> bool:
+    """True when a reversed bar's indicator touches the end LVGL doesn't fill
+    from (left, or bottom) and not the end it fills from (right, or top)."""
+    start = _float_attr(indicator, "x" if hor else "y")
+    at_left_or_top = start <= 0.5
+    at_right_or_bottom = start + length >= track - 0.5
+    far, near = (at_right_or_bottom, at_left_or_top) if hor else (at_left_or_top, at_right_or_bottom)
+    return near and not far
 
 
 # ── ParsedNode ────────────────────────────────────────────────────────────────

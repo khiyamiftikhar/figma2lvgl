@@ -92,8 +92,8 @@
   },
   "styling/f_bars_b": {
    "baseline": 0.7098,
-   "threshold": 0.97,
-   "reason": "Form B: track, indicator and start value as drawn",
+   "threshold": 0.95,
+   "reason": "Form B: track, indicator and start value as drawn, except rev_bar_100_0: its indicator is drawn from the left, LVGL fills a reversed range from the right, so the edge is kept and the colours on either side swap (doc 13 rev 3, approved 2026-11-29): its 200 x 16 pixels (4.2 % of the frame) all differ; measured 95.8 %",
    "floor": 0.7097,
    "floor_reason": "investigated in v0.8.0 PR 2: the screen became Figma's white; antialiased edge pixels Figma draws faintly (text, rounded and rotated edges) and LVGL doesn't had matched the theme's grey background by chance; no styling difference"
   },

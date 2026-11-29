@@ -100,7 +100,7 @@ static struct {
             .box = { .has_bg = true, .bg = 0xE3F2FD },
             .parts = { .has_track_opa = true, .track_opa = 255, .has_indic_bg = true, .indic_bg = 0x1E88E5, .has_indic_opa = true, .indic_opa = 255 }
         },
-        .value = 30,
+        .value = 70,
         .min   = 100,
         .max   = 0,
     },
