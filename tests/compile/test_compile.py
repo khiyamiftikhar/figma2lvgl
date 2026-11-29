@@ -49,6 +49,7 @@ CASES = {
     "events": (FIXTURES / "events.xml", None),
     "features": (FIXTURES / "features" / "features.xml", FIXTURES / "features"),
     "showcase": (FIXTURES / "showcase" / "showcase.xml", FIXTURES / "features"),
+    "styling": (FIXTURES / "styling" / "styling.xml", None),
 }
 
 

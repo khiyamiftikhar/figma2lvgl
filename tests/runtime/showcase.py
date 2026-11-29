@@ -24,6 +24,7 @@ from tests.runtime.snapshots import read_png, rgb565_to_rows, similarity
 FIGMA_PNGS = {
     "showcase": Path(__file__).resolve().parents[1] / "fixtures" / "showcase" / "figma",
     "features": Path(__file__).resolve().parents[1] / "fixtures" / "features" / "figma",
+    "styling": Path(__file__).resolve().parents[1] / "fixtures" / "styling" / "figma",
 }
 
 

@@ -1,0 +1,106 @@
+{
+ "metric": "share of pixels whose three RGB888 channels are each within 10 of Figma's 1x PNG (a transparent PNG composited over white)",
+ "lvgl": "v9.3.0 c033a98afddd65aaafeebea625382a94020fe4a7",
+ "plugins": {
+  "features": "round3 5976091",
+  "styling": "round4 e301a5c"
+ },
+ "display": "RGB565, full-screen buffer at each frame's size, render after init, load and 100 x 5 ms timer cycles (tests/runtime/harness.py, mode render)",
+ "enforce_thresholds": false,
+ "frames": {
+  "showcase/showcase": {
+   "baseline": 0.8386
+  },
+  "features/f_button_style": {
+   "baseline": 0.9653,
+   "threshold": 0.98,
+   "reason": "no theme radius or shadow; strokes inside"
+  },
+  "features/f_button_events": {
+   "baseline": 0.9641,
+   "threshold": 0.98,
+   "reason": "no theme radius or shadow"
+  },
+  "features/f_bars": {
+   "baseline": 0.6951,
+   "exception": "Form A starts empty; Figma draws a full rectangle (doc 13, 3.3)"
+  },
+  "features/f_sliders": {
+   "baseline": 0.8522,
+   "exception": "Form A sliders start empty with a track at 25 %; Figma draws full rectangles (doc 13, 3.3)"
+  },
+  "features/f_nesting": {
+   "baseline": 0.9922
+  },
+  "features/f_covering": {
+   "baseline": 0.9914
+  },
+  "features/f_images": {
+   "baseline": 0.9995
+  },
+  "features/f_text_sizes": {
+   "baseline": 0.8827
+  },
+  "features/f_text_multiline": {
+   "baseline": 0.9298
+  },
+  "features/f_opacity": {
+   "baseline": 0.9148
+  },
+  "features/f_hidden": {
+   "baseline": 0.9922
+  },
+  "features/f_rotated": {
+   "baseline": 0.8581
+  },
+  "features/f_list": {
+   "baseline": 0.8651,
+   "threshold": 0.97,
+   "reason": "list drawn like a panel, no theme card"
+  },
+  "features/f_tiny": {
+   "baseline": 0.9957
+  },
+  "styling/f_screen_fill": {
+   "baseline": 0.0,
+   "threshold": 0.99,
+   "reason": "one solid fill and a label: background must match"
+  },
+  "styling/f_screen_two_fills": {
+   "baseline": 0.0001,
+   "threshold": 0.99,
+   "reason": "topmost fill (green) must win"
+  },
+  "styling/f_screen_gradient": {
+   "baseline": 0.0001,
+   "exception": "gradient fills unsupported: the theme background stays (doc 13, 3.1)"
+  },
+  "styling/f_screen_no_fill": {
+   "baseline": 0.9977
+  },
+  "styling/f_bars_a": {
+   "baseline": 0.6658,
+   "exception": "Form A starts empty; Figma draws full rectangles (doc 13, 3.3)"
+  },
+  "styling/f_bars_b": {
+   "baseline": 0.7098,
+   "threshold": 0.97,
+   "reason": "Form B: track, indicator and start value as drawn"
+  },
+  "styling/f_sliders_b": {
+   "baseline": 0.8548,
+   "threshold": 0.95,
+   "reason": "Form B with knobs; knob antialiasing differs"
+  },
+  "styling/f_list_layout": {
+   "baseline": 0.9719,
+   "threshold": 0.98,
+   "reason": "lists and grid without the theme card"
+  },
+  "styling/f_strokes": {
+   "baseline": 0.8946,
+   "threshold": 0.93,
+   "reason": "inside strokes match; centred and outside strokes differ by design (doc 13, 3.5)"
+  }
+ }
+}
