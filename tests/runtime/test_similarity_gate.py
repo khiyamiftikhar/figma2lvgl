@@ -63,3 +63,16 @@ def test_gate_catches_a_drop(lvgl, tmp_path, monkeypatch):
     monkeypatch.setitem(GATE, "frames", frames)
     with pytest.raises(AssertionError, match=r"features/f_tiny: similarity 0\.\d+ is below its baseline 1\.0000"):
         test_similarity_gate("features", lvgl, tmp_path)
+
+
+def test_gate_file_rules():
+    """Every threshold, floor and exception has its reason; a floor is
+    below its baseline (it records an investigated drop, never a raise of
+    the bar by hand that hides it); baselines stay four-decimal measurements."""
+    for key, e in GATE["frames"].items():
+        assert set(e) <= {"baseline", "threshold", "reason", "exception", "floor", "floor_reason"}, key
+        assert ("threshold" in e) == ("reason" in e), key
+        assert ("floor" in e) == ("floor_reason" in e), key
+        if "floor" in e:
+            assert e["floor"] < e["baseline"], key
+        assert round(e["baseline"], 4) == e["baseline"], key
