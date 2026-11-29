@@ -284,10 +284,26 @@ jobs:
           -i examples/espidf/ili9486/design
           -d "$RUNNER_TEMP/example" -y
           --lvgl-tool figma2lvgl/tools/LVGLImage.py
+      - name: Generate ui_src from the board check design
+        run: >
+          python -m figma2lvgl.main
+          -x examples/espidf/ili9486/board_check/board_check.xml
+          -i examples/espidf/ili9486/board_check
+          -d "$RUNNER_TEMP/board_check" -y
+          --lvgl-tool figma2lvgl/tools/LVGLImage.py
+      - name: The board check's screen table matches its design
+        run: |
+          python examples/espidf/ili9486/board_check/make_design.py
+          git diff --exit-code -- examples/espidf/ili9486
       - uses: actions/upload-artifact@v4
         with:
           name: example-ui-src
           path: ${{ runner.temp }}/example/ui_src
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: board-check-ui-src
+          path: ${{ runner.temp }}/board_check/ui_src
           if-no-files-found: error
 
   espidf:
@@ -317,6 +333,21 @@ jobs:
           cd examples/espidf/ili9486
           idf.py -B build -D SDKCONFIG=build/sdkconfig \
             -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.defaults.${IDF_TARGET}" \
+            set-target "$IDF_TARGET" build
+      - uses: actions/download-artifact@v4
+        with:
+          name: board-check-ui-src
+          path: ${{ runner.temp }}/board_check_ui_src
+      - name: Build the board check
+        shell: bash
+        env:
+          FIGMA2LVGL_UI_SRC: ${{ runner.temp }}/board_check_ui_src
+          IDF_TARGET: ${{ matrix.target }}
+        run: |
+          . "$IDF_PATH/export.sh"
+          cd examples/espidf/ili9486
+          idf.py -B build_board_check -D SDKCONFIG=build_board_check/sdkconfig \
+            -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.defaults.${IDF_TARGET};sdkconfig.defaults.board_check" \
             set-target "$IDF_TARGET" build
 
   ci-ok:
