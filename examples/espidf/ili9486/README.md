@@ -59,44 +59,59 @@ this example sets no mirror; with a 1.x driver the image would be flipped.
 
 ## Build
 
-From the repository root, in an ESP-IDF terminal:
+Two steps, from the repository root in an ESP-IDF terminal: generate the
+UI, then build.
+
+**1. Generate the UI.** What you generate decides what the build shows:
 
 ```
+# The home screen (this example's design)
 python -m figma2lvgl.main -x examples/espidf/ili9486/design/ili9486.xml -i examples/espidf/ili9486/design -d examples/espidf/ili9486 -y
-cd examples/espidf/ili9486
-idf.py set-target esp32c3      # or esp32
-idf.py build flash monitor
+
+# Or the board check (board_check/README.md)
+python -m figma2lvgl.main -x examples/espidf/ili9486/board_check/board_check.xml -i examples/espidf/ili9486/board_check -d examples/espidf/ili9486 -y
 ```
+
+Both write `ui_src/`, replacing what was there. To switch, generate the
+other one. A build that doesn't match the generated UI stops with a
+missing header: `ui_home.h: No such file or directory` for the home screen
+after the board check was generated, `ui_f_screen_fill.h` for the board
+check after the home screen was.
 
 `python -m figma2lvgl.main` runs the figma2lvgl in this checkout, not an
 installed copy. Image conversion needs `pypng` and `lz4` in that Python
 (`pip install pypng lz4`).
+
+**2. Build, flash and watch the log** (PowerShell):
+
+```
+cd examples/espidf/ili9486
+
+# ESP32-C3, home screen
+$env:IDF_TARGET="esp32c3"
+idf.py -B build_esp32c3 -D SDKCONFIG=sdkconfig.esp32c3 -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.esp32c3" -D IDF_TARGET=esp32c3 build flash monitor
+
+# ESP32-C3, board check
+$env:IDF_TARGET="esp32c3"
+idf.py -B build_board_check_esp32c3 -D SDKCONFIG=sdkconfig.board_check_esp32c3 -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.esp32c3;sdkconfig.defaults.board_check" -D IDF_TARGET=esp32c3 build flash monitor
+```
+
+For an ESP32, replace `esp32c3` with `esp32` everywhere in the command
+(folder, config, defaults file, target). Leave out `flash monitor` to only
+build. In a bash terminal, use `export IDF_TARGET=esp32c3` instead of the
+`$env:` line.
+
+Each command keeps its own build folder and config (`-B`, `SDKCONFIG`), so
+home screen and board check, ESP32 and ESP32-C3 don't overwrite each other's
+settings; all of them are git-ignored. `SDKCONFIG_DEFAULTS` lists the
+shared settings first, then the target's pins, then (board check only) the
+board check's switch and fonts.
 
 Component versions come from `main/idf_component.yml`. LVGL is held to the
 9.3 line (`~9.3.0`), the version figma2lvgl's CI compiles against. The
 other components resolve to their newest compatible versions on a fresh
 build. The `dependencies.lock` the build writes is not committed: it also
 records the target, so it changes on every target switch.
-
-`sdkconfig` and `build/` are per target. To keep several targets side by
-side, give each its own build folder and config (both git-ignored), and
-list the shared defaults file before the target's own.
-
-**ESP32** (PowerShell)
-
-```
-$env:IDF_TARGET="esp32"
-idf.py -B build_esp32 -D SDKCONFIG=sdkconfig.esp32 -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.esp32" -D IDF_TARGET=esp32 build
-```
-
-**ESP32-C3** (PowerShell)
-
-```
-$env:IDF_TARGET="esp32c3"
-idf.py -B build_esp32c3 -D SDKCONFIG=sdkconfig.esp32c3 -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.esp32c3" -D IDF_TARGET=esp32c3 build
-```
-
-Add `flash monitor` after `build` to flash and watch the log.
 
 ## Wiring
 

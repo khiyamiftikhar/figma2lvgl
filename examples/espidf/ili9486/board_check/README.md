@@ -37,10 +37,11 @@ Then build with the board check's settings file listed last. It turns on
 
 ```
 $env:IDF_TARGET="esp32c3"
-idf.py -B build_board_check -D SDKCONFIG=sdkconfig.board_check_esp32c3 -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.esp32c3;sdkconfig.defaults.board_check" -D IDF_TARGET=esp32c3 build flash monitor
+idf.py -B build_board_check_esp32c3 -D SDKCONFIG=sdkconfig.board_check_esp32c3 -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.esp32c3;sdkconfig.defaults.board_check" -D IDF_TARGET=esp32c3 build flash monitor
 ```
 
-For an ESP32, use `esp32` and `sdkconfig.defaults.esp32` instead.
+For an ESP32, replace `esp32c3` with `esp32` everywhere in the command.
+The example's README (Build) explains each part of the command.
 
 ## What to check
 
