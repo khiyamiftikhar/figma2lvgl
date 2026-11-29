@@ -1,0 +1,9 @@
+# Board check (board_check/README.md): list it after the other defaults files.
+CONFIG_EXAMPLE_BOARD_CHECK=y
+# The fonts the test frames use, and 20 for the status line; the pictures in
+# board_check/expected/ were rendered with them.
+CONFIG_LV_FONT_MONTSERRAT_12=y
+CONFIG_LV_FONT_MONTSERRAT_14=y
+CONFIG_LV_FONT_MONTSERRAT_16=y
+CONFIG_LV_FONT_MONTSERRAT_18=y
+CONFIG_LV_FONT_MONTSERRAT_20=y
