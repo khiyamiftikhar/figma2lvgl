@@ -158,6 +158,8 @@ void ui_coords_test_init(void)
     if (s_coords_test.lv_screen)
         return;
     s_coords_test.lv_screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(s_coords_test.lv_screen, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(s_coords_test.lv_screen, 255, LV_PART_MAIN);
 
     /* btn_a (button) */
     s_coords_test.btn_a.lv_obj = lv_button_create(s_coords_test.lv_screen);

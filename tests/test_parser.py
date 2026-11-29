@@ -301,3 +301,26 @@ class TestBFS:
         # panel_top must appear before its children (time, icon_wifi)
         assert ids.index("panel_top") < ids.index("time")
         assert ids.index("panel_top") < ids.index("icon_wifi")
+
+
+class TestFillOrder:
+    """Design doc 13 rev 2, 3.1: fills are listed bottom to top (round 4
+    export); the topmost visible solid fill wins; others are skipped."""
+
+    def _style(self, fills):
+        import xml.etree.ElementTree as ET
+        from figma2lvgl.core.figma_parser import parse_style
+        from figma2lvgl.core.widget_type import WidgetType
+        node = ET.fromstring(f'<Frame name="p" type="FRAME"><fills>{fills}</fills></Frame>')
+        return parse_style(node, WidgetType.PANEL).box
+
+    def test_topmost_solid_wins(self):
+        assert self._style('<fill color="#e53935"/><fill color="#43a047"/>').bg_color == 0x43A047
+
+    def test_hidden_top_fill_is_skipped(self):
+        assert self._style('<fill color="#e53935"/><fill visible="false" color="#43a047"/>').bg_color == 0xE53935
+
+    def test_gradient_on_top_is_skipped_with_a_warning(self, caplog):
+        box = self._style('<fill color="#e53935"/><fill type="GRADIENT_LINEAR"/>')
+        assert box.bg_color == 0xE53935
+        assert "gradient_linear fill not supported" in caplog.text

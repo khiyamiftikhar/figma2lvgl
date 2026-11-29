@@ -314,6 +314,8 @@ void ui_coords_test_2_init(void)
     if (s_coords_test_2.lv_screen)
         return;
     s_coords_test_2.lv_screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(s_coords_test_2.lv_screen, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(s_coords_test_2.lv_screen, 255, LV_PART_MAIN);
 
     /* btn_g2 (button) */
     s_coords_test_2.btn_g2.lv_obj = lv_button_create(s_coords_test_2.lv_screen);

@@ -524,6 +524,8 @@ void ui_f_bars_a_init(void)
     if (s_f_bars_a.lv_screen)
         return;
     s_f_bars_a.lv_screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(s_f_bars_a.lv_screen, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(s_f_bars_a.lv_screen, 255, LV_PART_MAIN);
 
     /* panel_light (panel) */
     s_f_bars_a.panel_light.lv_obj = lv_obj_create(s_f_bars_a.lv_screen);

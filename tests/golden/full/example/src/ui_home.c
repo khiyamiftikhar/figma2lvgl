@@ -208,6 +208,8 @@ void ui_home_init(void)
     if (s_home.lv_screen)
         return;
     s_home.lv_screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(s_home.lv_screen, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(s_home.lv_screen, 255, LV_PART_MAIN);
 
     /* time (label) */
     s_home.time.lv_obj = lv_label_create(s_home.lv_screen);

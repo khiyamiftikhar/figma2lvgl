@@ -44,6 +44,11 @@ def generate_screen(screen: ParsedScreen) -> tuple[str, str, str, str]:
                        for node, path, _parent in nodes
                        if node.widget_type == WidgetType.SLIDER)
     resets = "".join(f"    {path}.lv_obj = NULL;\n" for _node, path, _parent in nodes)
+    # The frame's fill is the screen's background (doc 13 rev 2, 3.1; N22).
+    screen_bg = ""
+    if screen.bg_color is not None:
+        screen_bg = (f"    lv_obj_set_style_bg_color({sv}.lv_screen, lv_color_hex(0x{screen.bg_color:06X}), LV_PART_MAIN);\n"
+                     f"    lv_obj_set_style_bg_opa({sv}.lv_screen, {screen.bg_opa}, LV_PART_MAIN);\n")
 
     # ── Pass 1: struct type + initializer ────────────────────────────────────
     struct_block = emit_screen_struct_type(screen)
@@ -68,6 +73,7 @@ def generate_screen(screen: ParsedScreen) -> tuple[str, str, str, str]:
         init_fn    = init_fn,
         init_body  = init_body,
         deinit_fn  = deinit_fn,
+        screen_bg  = screen_bg,
         readback   = readback,
         resets     = resets,
     )
@@ -136,7 +142,7 @@ void {init_fn}(void)
     if ({sv}.lv_screen)
         return;
     {sv}.lv_screen = lv_obj_create(NULL);
-
+{screen_bg}
 {init_body}
 }}
 

@@ -116,6 +116,8 @@ void ui_f_tiny_init(void)
     if (s_f_tiny.lv_screen)
         return;
     s_f_tiny.lv_screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(s_f_tiny.lv_screen, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(s_f_tiny.lv_screen, 255, LV_PART_MAIN);
 
     /* btn_4x4 (button) */
     s_f_tiny.btn_4x4.lv_obj = lv_button_create(s_f_tiny.lv_screen);

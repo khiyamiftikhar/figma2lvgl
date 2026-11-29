@@ -68,6 +68,8 @@ void ui_f_screen_fill_init(void)
     if (s_f_screen_fill.lv_screen)
         return;
     s_f_screen_fill.lv_screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(s_f_screen_fill.lv_screen, lv_color_hex(0x1E88E5), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(s_f_screen_fill.lv_screen, 255, LV_PART_MAIN);
 
     /* note (label) */
     s_f_screen_fill.note.lv_obj = lv_label_create(s_f_screen_fill.lv_screen);

@@ -75,19 +75,25 @@ void ui_f_list_init(void)
     if (s_f_list.lv_screen)
         return;
     s_f_list.lv_screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(s_f_list.lv_screen, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(s_f_list.lv_screen, 255, LV_PART_MAIN);
 
     /* list_items (dynamic container — firmware fills at runtime) */
     s_f_list.list_items.lv_obj = lv_obj_create(s_f_list.lv_screen);
+    lv_obj_remove_style_all(s_f_list.list_items.lv_obj);
     lv_obj_set_pos(s_f_list.list_items.lv_obj, 10, 10);
     lv_obj_set_size(s_f_list.list_items.lv_obj, 200, 200);
     lv_obj_set_scrollbar_mode(s_f_list.list_items.lv_obj, LV_SCROLLBAR_MODE_AUTO);
+    lv_obj_set_style_bg_opa(s_f_list.list_items.lv_obj, LV_OPA_COVER, LV_PART_MAIN);
     ui_apply_style(s_f_list.list_items.lv_obj, UI_CHILD_PANEL, &s_f_list.list_items.style);
 
     /* grid_cells (dynamic container — firmware fills at runtime) */
     s_f_list.grid_cells.lv_obj = lv_obj_create(s_f_list.lv_screen);
+    lv_obj_remove_style_all(s_f_list.grid_cells.lv_obj);
     lv_obj_set_pos(s_f_list.grid_cells.lv_obj, 220, 10);
     lv_obj_set_size(s_f_list.grid_cells.lv_obj, 90, 200);
     lv_obj_set_scrollbar_mode(s_f_list.grid_cells.lv_obj, LV_SCROLLBAR_MODE_AUTO);
+    lv_obj_set_style_bg_opa(s_f_list.grid_cells.lv_obj, LV_OPA_COVER, LV_PART_MAIN);
     ui_apply_style(s_f_list.grid_cells.lv_obj, UI_CHILD_PANEL, &s_f_list.grid_cells.style);
 }
 

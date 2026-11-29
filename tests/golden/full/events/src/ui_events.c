@@ -338,6 +338,8 @@ void ui_events_init(void)
     if (s_events.lv_screen)
         return;
     s_events.lv_screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(s_events.lv_screen, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(s_events.lv_screen, 255, LV_PART_MAIN);
 
     /* btn_plain (button) */
     s_events.btn_plain.lv_obj = lv_button_create(s_events.lv_screen);

@@ -121,6 +121,8 @@ void ui_f_nesting_init(void)
     if (s_f_nesting.lv_screen)
         return;
     s_f_nesting.lv_screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(s_f_nesting.lv_screen, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(s_f_nesting.lv_screen, 255, LV_PART_MAIN);
 
     /* panel_outer (panel) */
     s_f_nesting.panel_outer.lv_obj = lv_obj_create(s_f_nesting.lv_screen);

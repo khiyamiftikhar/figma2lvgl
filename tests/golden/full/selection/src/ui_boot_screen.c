@@ -110,6 +110,8 @@ void ui_boot_screen_init(void)
     if (s_boot_screen.lv_screen)
         return;
     s_boot_screen.lv_screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(s_boot_screen.lv_screen, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(s_boot_screen.lv_screen, 255, LV_PART_MAIN);
 
     /* label_main (label) */
     s_boot_screen.label_main.lv_obj = lv_label_create(s_boot_screen.lv_screen);
