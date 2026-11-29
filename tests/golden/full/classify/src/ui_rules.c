@@ -238,7 +238,8 @@ static struct {
     },
     .slider_vol = {
         .style = {
-            .box = { .has_bg = true, .bg = 0x9E9E9E }
+            .box = { .has_bg = true, .bg = 0x9E9E9E },
+            .parts = { .has_track_opa = true, .track_opa = 64, .has_indic_bg = true, .indic_bg = 0x9E9E9E, .has_indic_opa = true, .indic_opa = 255, .has_knob_bg = true, .knob_bg = 0x9E9E9E, .has_knob_radius = true, .knob_radius = LV_RADIUS_CIRCLE, .has_knob_pad = true, .knob_pad = { 0, 0, 0, 0 } }
         },
         .value = 0,
         .min   = 0,
@@ -246,7 +247,8 @@ static struct {
     },
     .volume_slider = {
         .style = {
-            .box = { .has_bg = true, .bg = 0x9E9E9E }
+            .box = { .has_bg = true, .bg = 0x9E9E9E },
+            .parts = { .has_track_opa = true, .track_opa = 64, .has_indic_bg = true, .indic_bg = 0x9E9E9E, .has_indic_opa = true, .indic_opa = 255, .has_knob_bg = true, .knob_bg = 0x9E9E9E, .has_knob_radius = true, .knob_radius = LV_RADIUS_CIRCLE, .has_knob_pad = true, .knob_pad = { 0, 0, 0, 0 } }
         },
         .value = 0,
         .min   = 0,
@@ -254,7 +256,8 @@ static struct {
     },
     .brightness_slider = {
         .style = {
-            .box = { .has_bg = true, .bg = 0x9E9E9E }
+            .box = { .has_bg = true, .bg = 0x9E9E9E },
+            .parts = { .has_track_opa = true, .track_opa = 64, .has_indic_bg = true, .indic_bg = 0x9E9E9E, .has_indic_opa = true, .indic_opa = 255, .has_knob_bg = true, .knob_bg = 0x9E9E9E, .has_knob_radius = true, .knob_radius = LV_RADIUS_CIRCLE, .has_knob_pad = true, .knob_pad = { 0, 0, 0, 0 } }
         },
         .value = 0,
         .min   = 0,
@@ -262,17 +265,19 @@ static struct {
     },
     .slider_rev = {
         .style = {
-            .box = { .has_bg = true, .bg = 0x9E9E9E }
+            .box = { .has_bg = true, .bg = 0x9E9E9E },
+            .parts = { .has_track_opa = true, .track_opa = 64, .has_indic_bg = true, .indic_bg = 0x9E9E9E, .has_indic_opa = true, .indic_opa = 255, .has_knob_bg = true, .knob_bg = 0x9E9E9E, .has_knob_radius = true, .knob_radius = LV_RADIUS_CIRCLE, .has_knob_pad = true, .knob_pad = { 0, 0, 0, 0 } }
         },
-        .value = 0,
+        .value = 100,
         .min   = 100,
         .max   = 0,
     },
     .slider_flat = {
         .style = {
-            .box = { .has_bg = true, .bg = 0x9E9E9E }
+            .box = { .has_bg = true, .bg = 0x9E9E9E },
+            .parts = { .has_track_opa = true, .track_opa = 64, .has_indic_bg = true, .indic_bg = 0x9E9E9E, .has_indic_opa = true, .indic_opa = 255, .has_knob_bg = true, .knob_bg = 0x9E9E9E, .has_knob_radius = true, .knob_radius = LV_RADIUS_CIRCLE, .has_knob_pad = true, .knob_pad = { 0, 0, 0, 0 } }
         },
-        .value = 0,
+        .value = 5,
         .min   = 5,
         .max   = 5,
     },
@@ -281,15 +286,17 @@ static struct {
     },
     .battery_bar = {
         .style = {
-            .box = { .has_bg = true, .bg = 0x4CAF50 }
+            .box = { .has_bg = true, .bg = 0x4CAF50 },
+            .parts = { .has_track_opa = true, .track_opa = 64, .has_indic_bg = true, .indic_bg = 0x4CAF50, .has_indic_opa = true, .indic_opa = 255 }
         },
-        .value = 0,
+        .value = -10,
         .min   = -10,
         .max   = 90,
     },
     .batterybar = {
         .style = {
-            .box = { .has_bg = true, .bg = 0x4CAF50 }
+            .box = { .has_bg = true, .bg = 0x4CAF50 },
+            .parts = { .has_track_opa = true, .track_opa = 64, .has_indic_bg = true, .indic_bg = 0x4CAF50, .has_indic_opa = true, .indic_opa = 255 }
         },
         .value = 0,
         .min   = 0,
@@ -342,7 +349,8 @@ static struct {
     },
     .bar_volume_slider = {
         .style = {
-            .box = { .has_bg = true, .bg = 0x9E9E9E }
+            .box = { .has_bg = true, .bg = 0x9E9E9E },
+            .parts = { .has_track_opa = true, .track_opa = 64, .has_indic_bg = true, .indic_bg = 0x9E9E9E, .has_indic_opa = true, .indic_opa = 255, .has_knob_bg = true, .knob_bg = 0x9E9E9E, .has_knob_radius = true, .knob_radius = LV_RADIUS_CIRCLE, .has_knob_pad = true, .knob_pad = { 0, 0, 0, 0 } }
         },
         .value = 0,
         .min   = 0,
@@ -350,7 +358,8 @@ static struct {
     },
     .volume_slider_bar = {
         .style = {
-            .box = { .has_bg = true, .bg = 0x4CAF50 }
+            .box = { .has_bg = true, .bg = 0x4CAF50 },
+            .parts = { .has_track_opa = true, .track_opa = 64, .has_indic_bg = true, .indic_bg = 0x4CAF50, .has_indic_opa = true, .indic_opa = 255 }
         },
         .value = 0,
         .min   = 0,
@@ -364,7 +373,8 @@ static struct {
     },
     .bar_icon = {
         .style = {
-            .box = { .has_bg = true, .bg = 0x4CAF50 }
+            .box = { .has_bg = true, .bg = 0x4CAF50 },
+            .parts = { .has_track_opa = true, .track_opa = 64, .has_indic_bg = true, .indic_bg = 0x4CAF50, .has_indic_opa = true, .indic_opa = 255 }
         },
         .value = 0,
         .min   = 0,
@@ -372,7 +382,8 @@ static struct {
     },
     .icon_bar = {
         .style = {
-            .box = { .has_bg = true, .bg = 0x4CAF50 }
+            .box = { .has_bg = true, .bg = 0x4CAF50 },
+            .parts = { .has_track_opa = true, .track_opa = 64, .has_indic_bg = true, .indic_bg = 0x4CAF50, .has_indic_opa = true, .indic_opa = 255 }
         },
         .value = 0,
         .min   = 0,
@@ -385,7 +396,8 @@ static struct {
     },
     .slider_panel = {
         .style = {
-            .box = { .has_bg = true, .bg = 0x9E9E9E }
+            .box = { .has_bg = true, .bg = 0x9E9E9E },
+            .parts = { .has_track_opa = true, .track_opa = 64, .has_indic_bg = true, .indic_bg = 0x9E9E9E, .has_indic_opa = true, .indic_opa = 255, .has_knob_bg = true, .knob_bg = 0x9E9E9E, .has_knob_radius = true, .knob_radius = LV_RADIUS_CIRCLE, .has_knob_pad = true, .knob_pad = { 0, 0, 0, 0 } }
         },
         .value = 0,
         .min   = 0,

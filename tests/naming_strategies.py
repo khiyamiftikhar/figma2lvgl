@@ -140,10 +140,51 @@ def same_button_in_two_panels(draw):
     return [a, b]
 
 
+BAR_NAMES = ["level_bar", "drain_bar_100_0", "temp_bar_n20_50", "vol_slider_0_255",
+             "dim_slider_100_0", "Slider", "bar"]
+PART_NAMES = ["indicator", "knob", "Indicator 2", "fill", "knob_big", "Rectangle 4", "", "★"]
+
+
+@st.composite
+def bars_and_sliders(draw):
+    """Form A and Form B bars and sliders with random children (doc 13, 3.3)."""
+    w, h = draw(st.integers(0, 200)), draw(st.integers(0, 200))
+    name = draw(st.sampled_from(BAR_NAMES))
+    if draw(st.integers(0, 3)) == 0:        # Form A: one rectangle
+        el = ET.Element("Rectangle", name=name, type="RECTANGLE", x="4", y="4",
+                        width=str(w), height=str(h))
+        if draw(st.booleans()):
+            el.append(_fill(draw(st.sampled_from(["#e53935", "#000000"]))))
+        return [el]
+    kids = []
+    for _ in range(draw(st.integers(0, 4))):
+        kind = draw(st.sampled_from(["Rectangle", "Rectangle", "Frame", "Ellipse", "Text", "Vector"]))
+        length = draw(st.sampled_from(["0", "0.01", "1", "60", "199.5", "250", str(w), str(h)]))
+        kid = ET.Element(kind, name=draw(st.sampled_from(PART_NAMES)), type=kind.upper(),
+                         x=str(draw(st.integers(-10, 50))), y=str(draw(st.integers(-10, 50))),
+                         width=length, height=draw(st.sampled_from([length, str(h), "24", "7"])))
+        if kind == "Text":
+            kid.set("characters", "50 %")
+        if draw(st.booleans()):
+            kid.append(_fill("#1e88e5"))
+        if draw(st.integers(0, 6)) == 0:
+            kid.set("visible", "false")
+        if draw(st.integers(0, 4)) == 0:
+            kid.set("cornerRadius", str(draw(st.integers(0, 30))))
+        kids.append(kid)
+    el = ET.Element("Frame", name=name, type="FRAME", x="4", y="4", width=str(w), height=str(h))
+    if kids:
+        ET.SubElement(el, "children").extend(kids)
+    if draw(st.booleans()):
+        el.append(_fill("#e0e0e0"))
+    return [el]
+
+
 def trees():
     """One screen's top-level children (at most 30 nodes plus the shapes)."""
     node = st.recursive(leaves(), lambda inner: containers(inner), max_leaves=30)
-    shaped = st.one_of(flattened_clash(), deep_chain(), same_button_in_two_panels())
+    shaped = st.one_of(flattened_clash(), deep_chain(), same_button_in_two_panels(),
+                       bars_and_sliders())
     return st.one_of(
         st.lists(node, min_size=1, max_size=6),
         st.tuples(st.lists(node, max_size=3), shaped).map(lambda t: t[0] + t[1]),

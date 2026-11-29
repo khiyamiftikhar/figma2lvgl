@@ -5,6 +5,8 @@
 # representing containers, buttons, sliders, and dynamic lists.
 
 import logging
+import math
+import re
 
 from figma2lvgl.core.widget_type import WidgetType
 from figma2lvgl.core.utils.utils import (
@@ -82,11 +84,31 @@ class ParsedStyleEffects:
         self.opacity = None
 
 
+class ParsedStyleParts:
+    """A bar's or slider's parts beyond its main box (doc 13 rev 2, 3.3).
+
+    None means "not set by the design": the generated code then leaves the
+    theme's value, except the corners, which are always set (0 by default).
+    """
+    def __init__(self):
+        self.track_opa    = None      # main part's bg opacity (Form A: 25 %)
+        self.indic_color  = None
+        self.indic_opa    = None
+        self.indic_radius = None
+        self.knob_color   = None      # sliders only
+        self.knob_radius  = None
+        self.knob_pad     = None      # (left, right, top, bottom)
+
+    def is_empty(self):
+        return all(v is None for v in vars(self).values())
+
+
 class ParsedStyle:
     def __init__(self):
         self.box     = ParsedStyleBox()
         self.text    = ParsedStyleText()
         self.effects = ParsedStyleEffects()
+        self.parts   = ParsedStyleParts()
 
     def is_empty(self):
         return all([
@@ -99,6 +121,7 @@ class ParsedStyle:
             self.text.size        is None,
             self.text.align       is None,
             self.effects.opacity  is None,
+            self.parts.is_empty(),
         ])
 
 
@@ -168,6 +191,133 @@ def parse_style(node, widget_type: WidgetType) -> ParsedStyle:
             pass
 
     return style
+
+
+# ── Bars and sliders (doc 13 rev 2, 3.3) ───────────────────────────────────────
+
+RADIUS_CIRCLE = 0x7FFF      # LV_RADIUS_CIRCLE
+
+
+def round_half_away(x: float) -> int:
+    """Round to the nearest integer, halves away from zero (doc 13, 3.3)."""
+    return int(math.floor(abs(x) + 0.5)) * (1 if x >= 0 else -1)
+
+
+def _words(name: str) -> set:
+    return set(w for w in re.split(r"[^a-z0-9]+", name.lower()) if w)
+
+
+def _is_hidden(node) -> bool:
+    return node.attrib.get("visible", "true").lower() == "false"
+
+
+def _is_box_shape(node) -> bool:
+    """A rectangle or frame: what can be an indicator."""
+    return node.tag in ("Rectangle", "Frame") or node.attrib.get("type") in ("RECTANGLE", "FRAME")
+
+
+def _is_ellipse(node) -> bool:
+    return node.tag == "Ellipse" or node.attrib.get("type") == "ELLIPSE"
+
+
+def value_from_length(first: int, second: int, fraction: float) -> int:
+    """The value whose drawn indicator has this fraction of the track's length.
+
+    LVGL 9.3 draws a value v of a range with ends lo < hi as a fill of
+    (v - lo) / (hi - lo) of the track, from the left (bottom) for a normal
+    range and from the right (top) for a reversed one. So the drawn length
+    matches Figma's for v = lo + f x (hi - lo), whichever way the range goes.
+    """
+    lo, hi = min(first, second), max(first, second)
+    return round_half_away(lo + fraction * (hi - lo))
+
+
+def _knob_parts(parts, knob, color, cross: int):
+    """The slider's knob: Figma's knob layer, or round and as thick as the slider."""
+    if knob is None:
+        parts.knob_color, parts.knob_radius, parts.knob_pad = color, RADIUS_CIRCLE, (0, 0, 0, 0)
+        return
+    ks = parse_style(knob, WidgetType.PANEL)
+    parts.knob_color = ks.box.bg_color if ks.box.bg_color is not None else color
+    parts.knob_radius = RADIUS_CIRCLE if _is_ellipse(knob) else (ks.box.radius or 0)
+    # LVGL draws the knob as thick as the slider, grown by its padding:
+    # width = cross + left + right, height = cross + top + bottom.
+    kw, kh = int_attr(knob, "width"), int_attr(knob, "height")
+    dx, dy = kw - cross, kh - cross
+    parts.knob_pad = (dx // 2, dx - dx // 2, dy // 2, dy - dy // 2)
+
+
+def bar_parts(xml, wtype, style, w: int, h: int, value_range, warn) -> int:
+    """Fill style.parts for a bar or slider layer and return its start value.
+
+    Form A: one layer. Form B: a frame with an indicator child (and, for a
+    slider, a knob child). warn(message) reports a warning.
+    """
+    first, second = value_range or (0, 100)
+    layer = xml.attrib.get("name", "")
+    hor = w >= h                     # as LVGL decides the orientation
+    track, cross = (w, h) if hor else (h, w)
+    parts = style.parts
+    kids = list(xml.find("children")) if xml.find("children") is not None else []
+    slider = wtype == WidgetType.SLIDER
+
+    def ignore(child, why="a bar or slider draws only its track, indicator and knob"):
+        warn(f"Layer '{layer}': child '{child.attrib.get('name', '')}' ignored; {why}.")
+
+    indicator = knob = None
+    if _is_frame_like(xml) and kids:
+        visible = [c for c in kids if not _is_hidden(c)]
+        if slider:
+            knob = next((c for c in visible if "knob" in _words(c.attrib.get("name", ""))), None)
+        indicator = next((c for c in visible if c is not knob
+                          and "indicator" in _words(c.attrib.get("name", ""))), None)
+        named_in_warning = []
+        if indicator is None:
+            candidates = [c for c in visible if c is not knob and _is_box_shape(c)]
+            if len(candidates) == 1:
+                indicator = candidates[0]
+            elif candidates:
+                names = ", ".join(f"'{c.attrib.get('name', '')}'" for c in candidates)
+                warn(f"Layer '{layer}': several possible indicators ({names}) and none named "
+                     f"'indicator'; drawn as one layer (Form A).")
+                named_in_warning, knob = candidates, None
+            else:
+                warn(f"Layer '{layer}': no indicator child; drawn as one layer (Form A).")
+                knob = None
+        for c in kids:
+            if c is not indicator and c is not knob and c not in named_in_warning:
+                ignore(c)
+
+    if indicator is None:
+        # Form A: track at 25 % of the fill's opacity, indicator the fill.
+        fill, opa = style.box.bg_color, style.box.bg_opa
+        opa = 255 if opa is None else opa
+        if fill is not None:
+            parts.track_opa = round_half_away(opa * 0.25)
+            parts.indic_color, parts.indic_opa = fill, opa
+        parts.indic_radius = style.box.radius
+        if slider:
+            _knob_parts(parts, None, fill, cross)
+        return first
+
+    # Form B: the frame's own fill is the track (no fill: no track).
+    if style.box.bg_color is None:
+        parts.track_opa = 0
+    elif style.box.bg_opa is None:
+        parts.track_opa = 255
+    ind = parse_style(indicator, WidgetType.PANEL)
+    parts.indic_color = ind.box.bg_color
+    parts.indic_opa = 0 if ind.box.bg_color is None else (255 if ind.box.bg_opa is None else ind.box.bg_opa)
+    parts.indic_radius = ind.box.radius
+    if slider:
+        _knob_parts(parts, knob, ind.box.bg_color, cross)
+
+    length = _float_attr(indicator, "width" if hor else "height")
+    if length > track + 0.01:
+        warn(f"Layer '{layer}': indicator '{indicator.attrib.get('name', '')}' is longer than "
+             f"the track; the value is the end of the range.")
+    fraction = min(max(length / track, 0.0), 1.0) if track > 0 else 0.0
+    return value_from_length(first, second, fraction)
 
 
 # ── ParsedNode ────────────────────────────────────────────────────────────────
@@ -406,6 +556,7 @@ def _parse_children(parent_xml, screen_name: str, depth: int, counters,
         slider_min, slider_max = 0, 100
         bar_min, bar_max = 0, 100
         children = []
+        start_value = None
 
         if wtype == WidgetType.LABEL:
             raw_text     = child_xml.attrib.get("characters", "")
@@ -423,11 +574,15 @@ def _parse_children(parent_xml, screen_name: str, depth: int, counters,
             if label_xml is not None:
                 style.text = parse_style(label_xml, WidgetType.LABEL).text
 
-        elif wtype == WidgetType.SLIDER:
-            slider_min, slider_max = info.value_range or (0, 100)
-
-        elif wtype == WidgetType.BAR:
-            bar_min, bar_max = info.value_range or (0, 100)
+        elif wtype in (WidgetType.SLIDER, WidgetType.BAR):
+            lo_hi = info.value_range or (0, 100)
+            if wtype == WidgetType.SLIDER:
+                slider_min, slider_max = lo_hi
+            else:
+                bar_min, bar_max = lo_hi
+            start_value = bar_parts(
+                child_xml, wtype, style, w, h, lo_hi,
+                lambda m: logger.warning("In screen '%s': %s", screen_name, m))
 
         elif wtype == WidgetType.DYNAMIC:
             pass  # firmware fills at runtime — stop recursion
@@ -456,6 +611,7 @@ def _parse_children(parent_xml, screen_name: str, depth: int, counters,
                                and child_xml.attrib.get("clipsContent", "").lower() == "true"),
         ))
         result[-1].design_text = design_text
+        result[-1].start_value = start_value
         if wtype == WidgetType.DYNAMIC:
             result[-1].layout = _auto_layout(child_xml)
         if design_text is not None:

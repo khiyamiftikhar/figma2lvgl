@@ -111,8 +111,8 @@
   },
   "styling/f_strokes": {
    "baseline": 0.8946,
-   "threshold": 0.93,
-   "reason": "inside strokes match; centred and outside strokes differ by design (doc 13, 3.5)"
+   "threshold": 0.9,
+   "reason": "inside strokes match; Figma draws centred and outside strokes partly or fully outside the layer, LVGL's border is always inside (doc 13, 3.5); 0.93 was an estimate before measuring, 0.90 approved in the v0.8.0 PR 3 review (finding N38 open)"
   }
  },
  "rules": "baseline: measured before any styling code, never changed. floor: set only by hand after a pixel investigation recorded in floor_reason, never moved down automatically; nothing writes this file. A floor or exception doesn't stop review: every changed reference is still reviewed."

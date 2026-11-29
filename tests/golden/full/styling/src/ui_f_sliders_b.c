@@ -40,23 +40,26 @@ static struct {
 } s_f_sliders_b = {
     .round_slider = {
         .style = {
-            .box = { .has_bg = true, .bg = 0xE0E0E0, .has_radius = true, .radius = 6 }
+            .box = { .has_bg = true, .bg = 0xE0E0E0, .has_radius = true, .radius = 6 },
+            .parts = { .has_track_opa = true, .track_opa = 255, .has_indic_bg = true, .indic_bg = 0x1E88E5, .has_indic_opa = true, .indic_opa = 255, .has_indic_radius = true, .indic_radius = 6, .has_knob_bg = true, .knob_bg = 0x0D47A1, .has_knob_radius = true, .knob_radius = LV_RADIUS_CIRCLE, .has_knob_pad = true, .knob_pad = { 6, 6, 6, 6 } }
         },
-        .value = 0,
+        .value = 30,
         .min   = 0,
         .max   = 100,
     },
     .square_slider = {
         .style = {
-            .box = { .has_bg = true, .bg = 0xE0E0E0 }
+            .box = { .has_bg = true, .bg = 0xE0E0E0 },
+            .parts = { .has_track_opa = true, .track_opa = 255, .has_indic_bg = true, .indic_bg = 0xE53935, .has_indic_opa = true, .indic_opa = 255, .has_knob_bg = true, .knob_bg = 0xB71C1C, .has_knob_radius = true, .knob_radius = 2, .has_knob_pad = true, .knob_pad = { 4, 4, 4, 4 } }
         },
-        .value = 0,
+        .value = 70,
         .min   = 0,
         .max   = 100,
     },
     .empty_slider = {
         .style = {
-            .box = { .has_bg = true, .bg = 0xE0E0E0, .has_radius = true, .radius = 6 }
+            .box = { .has_bg = true, .bg = 0xE0E0E0, .has_radius = true, .radius = 6 },
+            .parts = { .has_track_opa = true, .track_opa = 255, .has_indic_bg = true, .indic_bg = 0x43A047, .has_indic_opa = true, .indic_opa = 255, .has_indic_radius = true, .indic_radius = 6, .has_knob_bg = true, .knob_bg = 0x1B5E20, .has_knob_radius = true, .knob_radius = LV_RADIUS_CIRCLE, .has_knob_pad = true, .knob_pad = { 6, 6, 6, 6 } }
         },
         .value = 0,
         .min   = 0,
@@ -64,9 +67,10 @@ static struct {
     },
     .tall_slider = {
         .style = {
-            .box = { .has_bg = true, .bg = 0xE0E0E0, .has_radius = true, .radius = 6 }
+            .box = { .has_bg = true, .bg = 0xE0E0E0, .has_radius = true, .radius = 6 },
+            .parts = { .has_track_opa = true, .track_opa = 255, .has_indic_bg = true, .indic_bg = 0x8E24AA, .has_indic_opa = true, .indic_opa = 255, .has_indic_radius = true, .indic_radius = 6, .has_knob_bg = true, .knob_bg = 0x4A148C, .has_knob_radius = true, .knob_radius = LV_RADIUS_CIRCLE, .has_knob_pad = true, .knob_pad = { 6, 6, 6, 6 } }
         },
-        .value = 0,
+        .value = 30,
         .min   = 0,
         .max   = 100,
     },

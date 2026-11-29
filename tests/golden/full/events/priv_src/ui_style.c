@@ -123,13 +123,33 @@ void ui_apply_style(lv_obj_t *obj, ui_child_type_t type, const ui_style_t *s)
     if (type == UI_CHILD_LABEL)
         ui_apply_text_style(obj, s);
 
-    // ── Bar indicator: fill color → animated portion ──────────────────────
-    if (type == UI_CHILD_BAR && s->box.has_bg)
-        lv_obj_set_style_bg_color(obj, lv_color_hex(s->box.bg), LV_PART_INDICATOR);
-
-    // ── Slider indicator: same pattern as bar ─────────────────────────────
-    if (type == UI_CHILD_SLIDER && s->box.has_bg)
-        lv_obj_set_style_bg_color(obj, lv_color_hex(s->box.bg), LV_PART_INDICATOR);
+    // ── Bar and slider parts (design doc 13, 3.3) ─────────────────────────
+    // Default-state local styles: the theme's focus outline and the knob's
+    // pressed growth still apply.
+    if (type == UI_CHILD_BAR || type == UI_CHILD_SLIDER)
+    {
+        const ui_style_parts_t *p = &s->parts;
+        if (!s->box.has_radius)
+            lv_obj_set_style_radius(obj, 0, LV_PART_MAIN);
+        if (p->has_track_opa)
+            lv_obj_set_style_bg_opa(obj, p->track_opa, LV_PART_MAIN);
+        if (p->has_indic_bg)
+            lv_obj_set_style_bg_color(obj, lv_color_hex(p->indic_bg), LV_PART_INDICATOR);
+        if (p->has_indic_opa)
+            lv_obj_set_style_bg_opa(obj, p->indic_opa, LV_PART_INDICATOR);
+        lv_obj_set_style_radius(obj, p->has_indic_radius ? p->indic_radius : 0, LV_PART_INDICATOR);
+    }
+    if (type == UI_CHILD_SLIDER)
+    {
+        const ui_style_parts_t *p = &s->parts;
+        if (p->has_knob_bg)
+            lv_obj_set_style_bg_color(obj, lv_color_hex(p->knob_bg), LV_PART_KNOB);
+        lv_obj_set_style_radius(obj, p->has_knob_radius ? p->knob_radius : LV_RADIUS_CIRCLE, LV_PART_KNOB);
+        lv_obj_set_style_pad_left(obj, p->has_knob_pad ? p->knob_pad[0] : 0, LV_PART_KNOB);
+        lv_obj_set_style_pad_right(obj, p->has_knob_pad ? p->knob_pad[1] : 0, LV_PART_KNOB);
+        lv_obj_set_style_pad_top(obj, p->has_knob_pad ? p->knob_pad[2] : 0, LV_PART_KNOB);
+        lv_obj_set_style_pad_bottom(obj, p->has_knob_pad ? p->knob_pad[3] : 0, LV_PART_KNOB);
+    }
 
     // ── Global opacity ────────────────────────────────────────────────────
     if (s->effects.has_opacity)

@@ -33,7 +33,8 @@ static struct {
 } s_f_sliders = {
     .slider_h = {
         .style = {
-            .box = { .has_bg = true, .bg = 0x9E9E9E }
+            .box = { .has_bg = true, .bg = 0x9E9E9E },
+            .parts = { .has_track_opa = true, .track_opa = 64, .has_indic_bg = true, .indic_bg = 0x9E9E9E, .has_indic_opa = true, .indic_opa = 255, .has_knob_bg = true, .knob_bg = 0x9E9E9E, .has_knob_radius = true, .knob_radius = LV_RADIUS_CIRCLE, .has_knob_pad = true, .knob_pad = { 0, 0, 0, 0 } }
         },
         .value = 0,
         .min   = 0,
@@ -41,7 +42,8 @@ static struct {
     },
     .slider_h_2 = {
         .style = {
-            .box = { .has_bg = true, .bg = 0x9E9E9E }
+            .box = { .has_bg = true, .bg = 0x9E9E9E },
+            .parts = { .has_track_opa = true, .track_opa = 64, .has_indic_bg = true, .indic_bg = 0x9E9E9E, .has_indic_opa = true, .indic_opa = 255, .has_knob_bg = true, .knob_bg = 0x9E9E9E, .has_knob_radius = true, .knob_radius = LV_RADIUS_CIRCLE, .has_knob_pad = true, .knob_pad = { 0, 0, 0, 0 } }
         },
         .value = 0,
         .min   = 0,
@@ -49,7 +51,8 @@ static struct {
     },
     .slider_v = {
         .style = {
-            .box = { .has_bg = true, .bg = 0x9E9E9E }
+            .box = { .has_bg = true, .bg = 0x9E9E9E },
+            .parts = { .has_track_opa = true, .track_opa = 64, .has_indic_bg = true, .indic_bg = 0x9E9E9E, .has_indic_opa = true, .indic_opa = 255, .has_knob_bg = true, .knob_bg = 0x9E9E9E, .has_knob_radius = true, .knob_radius = LV_RADIUS_CIRCLE, .has_knob_pad = true, .knob_pad = { 0, 0, 0, 0 } }
         },
         .value = 0,
         .min   = 0,
