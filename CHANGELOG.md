@@ -1,5 +1,83 @@
 # Changelog
 
+## [0.8.0] - 2026-11-29
+
+Screens look like their Figma frames: the screen's fill, buttons, lists and
+grids, bars and sliders (design repo, `docs/design/13_styling_contract.md`
+rev 3). No generated name or function changes.
+
+### Looks different
+Every visible change, so you can check the screens your firmware depends on:
+
+- **Screen background:** the frame's solid fill (0.7.0: LVGL's theme
+  background). A frame without a fill keeps the theme's background.
+- **Several fills on one layer:** the topmost visible solid fill is used
+  (0.7.0: the first, which is the bottom one). Gradient and image fills are
+  skipped with a warning.
+- **Buttons at rest:** no LVGL rounded corners (Figma's corner radius if
+  set), no shadow, no padding. Pressed, focused, checked and disabled still
+  look as LVGL's theme draws them; released, a button is exactly back to
+  its at-rest look (N29).
+- **Lists and grids:** only their Figma fill, stroke, radius and opacity;
+  no theme background, border or padding. Direction, padding (less the
+  border width) and gaps come from the frame's auto layout; without auto
+  layout, none (N31).
+- **Bars and sliders** (N7, N30):
+  - **one layer (Form A):** the track is the fill at 25 % of its opacity,
+    the indicator is the fill, corners are the layer's (square if none),
+    and a slider's knob is round, in the fill's colour, as thick as the
+    slider;
+  - **frame with an `indicator` (and `knob`) child (Form B):** the frame's
+    fill is the track, and the indicator and knob are drawn as in Figma,
+    the knob at Figma's size;
+  - all corners and knobs no longer come from the theme.
+
+### Changed
+- **Bars and sliders start at the first number of their range**
+  (`temp_bar_n20_50` at −20, `drain_bar_100_0` at 100, full); 0.7.0 started
+  at 0. A Form B bar or slider starts at the value its indicator shows: its
+  length. A reversed bar's indicator drawn from the near end keeps its edge,
+  with a warning, because LVGL fills a reversed bar from the far end.
+
+### Added
+- Warnings for a bar's or slider's child layers that aren't drawn (N37),
+  for several possible indicators, for an indicator longer than the track,
+  and for gradient and image fills.
+
+### Known limits
+- Strokes are always inside the layer: a Figma stroke centred on the edge
+  or outside it differs by up to its width (N38, open).
+- At the ends of a slider's range, LVGL centres the knob on the end of the
+  track, so half of it is past the end.
+
+### Tests
+- Exact tests for each rule, read back from LVGL or checked against its
+  pixel formulas: screen fills; buttons at rest, pressed and released back
+  to the exact at-rest pixels, disabled; list and grid rows and cells at
+  their auto-layout places; bar and slider start values for every range,
+  per-part styles, Form A track pixels on light and dark panels, Form B
+  indicator lengths and knob size and place; every Form B edge case at the
+  XML level; Form A and B bars and sliders with random children in the
+  property tests.
+- **Similarity gate** (`tests/runtime/similarity_gate.json`): each frame of
+  the Figma fixtures is compared with Figma's PNG (share of pixels with
+  every channel within 10). Targeted frames must reach a threshold, others
+  must not fall below a floor; frames that differ by design are named
+  exceptions. Enforced from this release.
+
+| Frame | 0.7.0 | 0.8.0 | Threshold |
+|---|---|---|---|
+| f_screen_fill | 0.0 % | 99.7 % | 99 % |
+| f_screen_two_fills | 0.0 % | 99.1 % | 99 % |
+| f_button_style | 96.5 % | 98.2 % | 98 % |
+| f_button_events | 96.4 % | 98.5 % | 98 % |
+| f_list | 86.5 % | 90.1 % | 90 % |
+| f_list_layout | 97.2 % | 99.99 % | 98 % |
+| f_bars_b | 71.0 % | 95.8 % | 95 % |
+| f_sliders_b | 85.5 % | 98.9 % | 95 % |
+| f_strokes | 89.5 % | 89.98 % | 89.95 % |
+| showcase | 83.9 % | 84.8 % | — |
+
 ## [0.7.0] - 2026-11-28
 
 Screens can be freed and rebuilt, and each screen's values live in RAM
