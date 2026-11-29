@@ -74,7 +74,7 @@ the status line (a slider shows its value).
 | 16 | f_nesting | nested panels | |
 | 17 | f_covering | the grey box and the red Top button cover two blue buttons | Top → `btn_on_top_clicked`; a visible blue edge → that button's own event |
 | 18 | f_hidden | hidden layers absent | |
-| 19 | f_images | two stars and two hearts, with transparent edges (no black corners) | |
+| 19 | f_images | two stars and two hearts, with transparent edges (no black corners). The lower heart sits in `panel_icons`, a 120 × 50 panel with Figma's fill #F5F5F5 and no border: almost white, so it's barely visible, more when the display is tilted. It checks the icon's edges over a coloured panel | |
 | 20 | f_text_multiline | line breaks and wrapping | |
 | 21 | f_rotated | drawn unrotated (not supported) | |
 | 22 | f_tiny | tiny widgets present | |

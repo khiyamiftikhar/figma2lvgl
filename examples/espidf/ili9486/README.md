@@ -137,15 +137,14 @@ The last configuration built, flashed and checked on hardware.
 
 | Item | Value |
 |---|---|
-| Date | 2026-11-25 |
-| figma2lvgl commit | 57b9054 |
-| ESP-IDF | 5.5.2 and 6.0.3 |
+| Date | 2026-11-29 |
+| figma2lvgl | v0.8.0 release candidate (main at baa0bfe) |
+| Method | Board check (board_check/README.md): frames 1, 5, 6, 8, 9 and 19 compared with `board_check/expected/`, their widgets tried, and Next/Prev round all 22 frames (build, load, `deinit`) |
+| ESP-IDF | the maintainer's installed version (CI builds 5.5.2 and 6.0.3) |
 | Target | ESP32-C3 |
 | LVGL | 9.3.0 |
-| esp_lvgl_port | 2.9.0 |
-| esp-lcd-ili9486 | 2.0.0 |
-| esp_lcd_touch_xpt2046 | 1.0.6 (esp_lcd_touch 1.2.1) |
-| Result | Home screen, labels, bar animation, both images, button click and long press correct. Orientation and colours correct with driver 2.0.0 |
+| Other components | newest compatible with `main/idf_component.yml` on that date |
+| Result | All checks pass: screen colours, buttons at rest and pressed, tap and long-press events, Form B bars (reversed bar from the right) and sliders with their values, transparent icons, screen switching without freezes or resets |
 
 Versions are as resolved on that build. The ESP32 defaults are kept but were
 not checked on hardware in this round.
