@@ -301,6 +301,49 @@ Figma name:   slider_volume, volume-slider
 Maps to:      lv_slider_create()
 ```
 
+#### Drawing bars and sliders in Figma
+
+*This is the convention for v0.8.0 (design doc 13 rev 2). Until 0.8.0 is
+released, figma2lvgl draws every bar and slider with LVGL's theme colours.*
+
+There are two ways to draw one. Pictures from the round 4 test fixtures:
+
+**Form A — one layer.** A rectangle (or frame without children) named as a
+bar or slider, with one fill: the colour of the filled part.
+
+![Form A: one rectangle per bar or slider, on a light and a dark panel](docs/figma_guide/bars_form_a_figma.png)
+
+- The filled part (indicator) is your fill; the track behind it is the same
+  colour at 25 % opacity, so progress is always visible.
+- Corners follow the layer's corner radius (square if none).
+- A slider's knob is round, your colour, as tall as the slider is thick, so
+  it stays inside the rectangle.
+- It starts empty, at the first number of its range (`temp_bar_n20_50` at
+  −20, `drain_bar_100_0` at 100): one rectangle shows a colour, not a value.
+  Your code sets the value.
+
+**Form B — track, indicator and knob as layers.** A frame named as a bar or
+slider. Its own fill (and stroke) is the track. Inside it:
+
+- a child named with the word `indicator`: the filled part's colour and
+  corners. **Its length is the starting value:** an indicator drawn across
+  30 % of the track starts the bar at 30 % of its range. Draw it from the
+  start: the left end, or the bottom end of a vertical bar.
+- for a slider, a child named with the word `knob`: its colour, size and
+  shape (an ellipse gives a round knob).
+
+![Form B bars: 0 %, 30 %, 100 %, rounded, reversed, vertical](docs/figma_guide/bars_form_b_figma.png)
+
+![Form B sliders: round and square knobs, horizontal and vertical](docs/figma_guide/sliders_form_b_figma.png)
+
+Rules that keep Form B predictable:
+
+- Only the indicator's **length** counts, not where it sits.
+- No child named `indicator`: the only rectangle that isn't the knob is
+  used. If there are several, the bar is drawn as Form A and figma2lvgl
+  warns, naming them. Name your indicator to avoid this.
+- Any other child is ignored with a warning; none becomes a widget.
+
 #### Panel (Container)
 
 A Frame with a visible fill or stroke, or any layer whose first word is

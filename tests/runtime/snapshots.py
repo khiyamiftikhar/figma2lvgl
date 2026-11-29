@@ -41,9 +41,22 @@ def write_png(path: Path, rows: list, w: int, h: int) -> None:
 
 
 def read_png(path: Path) -> tuple:
-    """(rows, w, h), RGB888 rows, whatever the PNG's own layout."""
-    w, h, rows, _info = png.Reader(filename=str(path)).asRGB8()
-    return [bytes(r) for r in rows], w, h
+    """(rows, w, h), RGB888 rows, whatever the PNG's own layout. A PNG with
+    transparency (Figma's export of a frame without a fill) is composited
+    over white, the colour Figma's canvas shows behind a frame."""
+    w, h, rows, info = png.Reader(filename=str(path)).asRGBA8()
+    out = []
+    for r in rows:
+        if not info.get("alpha"):
+            out.append(bytes(c for i, c in enumerate(r) if i % 4 != 3))
+            continue
+        line = bytearray(3 * w)
+        for x in range(w):
+            a = r[4 * x + 3]
+            for k in range(3):
+                line[3 * x + k] = (r[4 * x + k] * a + 255 * (255 - a) + 127) // 255
+        out.append(bytes(line))
+    return out, w, h
 
 
 def changed_pixels(a: list, b: list, w: int) -> int:

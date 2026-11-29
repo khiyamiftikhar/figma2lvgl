@@ -1,0 +1,728 @@
+{
+ "plugin": "figma2lvgl fixture round 4",
+ "frames": [
+  {
+   "screen": "f_screen_fill",
+   "size": [
+    320,
+    240
+   ],
+   "fills": [
+    "SOLID"
+   ],
+   "nodes": [
+    {
+     "name": "note",
+     "type": "TEXT",
+     "parent": "f_screen_fill",
+     "xml_x": 10,
+     "xml_y": 10,
+     "screen_x": 10,
+     "screen_y": 10,
+     "w": 40,
+     "h": 15
+    }
+   ]
+  },
+  {
+   "screen": "f_screen_two_fills",
+   "size": [
+    320,
+    240
+   ],
+   "fills": [
+    "SOLID",
+    "SOLID"
+   ],
+   "nodes": [
+    {
+     "name": "note",
+     "type": "TEXT",
+     "parent": "f_screen_two_fills",
+     "xml_x": 10,
+     "xml_y": 10,
+     "screen_x": 10,
+     "screen_y": 10,
+     "w": 143,
+     "h": 15
+    }
+   ]
+  },
+  {
+   "screen": "f_screen_gradient",
+   "size": [
+    320,
+    240
+   ],
+   "fills": [
+    "GRADIENT_LINEAR"
+   ],
+   "nodes": [
+    {
+     "name": "note",
+     "type": "TEXT",
+     "parent": "f_screen_gradient",
+     "xml_x": 10,
+     "xml_y": 10,
+     "screen_x": 10,
+     "screen_y": 10,
+     "w": 80,
+     "h": 15
+    }
+   ]
+  },
+  {
+   "screen": "f_screen_no_fill",
+   "size": [
+    320,
+    240
+   ],
+   "fills": [],
+   "nodes": [
+    {
+     "name": "note",
+     "type": "TEXT",
+     "parent": "f_screen_no_fill",
+     "xml_x": 10,
+     "xml_y": 10,
+     "screen_x": 10,
+     "screen_y": 10,
+     "w": 33,
+     "h": 15
+    }
+   ]
+  },
+  {
+   "screen": "f_bars_a",
+   "size": [
+    320,
+    240
+   ],
+   "fills": [
+    "SOLID"
+   ],
+   "nodes": [
+    {
+     "name": "panel_light",
+     "type": "FRAME",
+     "parent": "f_bars_a",
+     "xml_x": 0,
+     "xml_y": 0,
+     "screen_x": 0,
+     "screen_y": 0,
+     "w": 160,
+     "h": 240
+    },
+    {
+     "name": "level_bar",
+     "type": "RECTANGLE",
+     "parent": "panel_light",
+     "xml_x": 10,
+     "xml_y": 10,
+     "screen_x": 10,
+     "screen_y": 10,
+     "w": 140,
+     "h": 14
+    },
+    {
+     "name": "dull_bar",
+     "type": "RECTANGLE",
+     "parent": "panel_light",
+     "xml_x": 10,
+     "xml_y": 34,
+     "screen_x": 10,
+     "screen_y": 34,
+     "w": 140,
+     "h": 14
+    },
+    {
+     "name": "offset_bar_20_80",
+     "type": "RECTANGLE",
+     "parent": "panel_light",
+     "xml_x": 10,
+     "xml_y": 58,
+     "screen_x": 10,
+     "screen_y": 58,
+     "w": 140,
+     "h": 14
+    },
+    {
+     "name": "neg_bar_n50_50",
+     "type": "RECTANGLE",
+     "parent": "panel_light",
+     "xml_x": 10,
+     "xml_y": 82,
+     "screen_x": 10,
+     "screen_y": 82,
+     "w": 140,
+     "h": 14
+    },
+    {
+     "name": "rev_bar_100_0",
+     "type": "RECTANGLE",
+     "parent": "panel_light",
+     "xml_x": 10,
+     "xml_y": 106,
+     "screen_x": 10,
+     "screen_y": 106,
+     "w": 140,
+     "h": 14
+    },
+    {
+     "name": "slider_a",
+     "type": "RECTANGLE",
+     "parent": "panel_light",
+     "xml_x": 10,
+     "xml_y": 134,
+     "screen_x": 10,
+     "screen_y": 134,
+     "w": 140,
+     "h": 16
+    },
+    {
+     "name": "slider_av",
+     "type": "RECTANGLE",
+     "parent": "panel_light",
+     "xml_x": 130,
+     "xml_y": 160,
+     "screen_x": 130,
+     "screen_y": 160,
+     "w": 16,
+     "h": 70
+    },
+    {
+     "name": "panel_dark",
+     "type": "FRAME",
+     "parent": "f_bars_a",
+     "xml_x": 160,
+     "xml_y": 0,
+     "screen_x": 160,
+     "screen_y": 0,
+     "w": 160,
+     "h": 240
+    },
+    {
+     "name": "level_bar",
+     "type": "RECTANGLE",
+     "parent": "panel_dark",
+     "xml_x": 10,
+     "xml_y": 10,
+     "screen_x": 170,
+     "screen_y": 10,
+     "w": 140,
+     "h": 14
+    },
+    {
+     "name": "dull_bar",
+     "type": "RECTANGLE",
+     "parent": "panel_dark",
+     "xml_x": 10,
+     "xml_y": 34,
+     "screen_x": 170,
+     "screen_y": 34,
+     "w": 140,
+     "h": 14
+    },
+    {
+     "name": "offset_bar_20_80",
+     "type": "RECTANGLE",
+     "parent": "panel_dark",
+     "xml_x": 10,
+     "xml_y": 58,
+     "screen_x": 170,
+     "screen_y": 58,
+     "w": 140,
+     "h": 14
+    },
+    {
+     "name": "neg_bar_n50_50",
+     "type": "RECTANGLE",
+     "parent": "panel_dark",
+     "xml_x": 10,
+     "xml_y": 82,
+     "screen_x": 170,
+     "screen_y": 82,
+     "w": 140,
+     "h": 14
+    },
+    {
+     "name": "rev_bar_100_0",
+     "type": "RECTANGLE",
+     "parent": "panel_dark",
+     "xml_x": 10,
+     "xml_y": 106,
+     "screen_x": 170,
+     "screen_y": 106,
+     "w": 140,
+     "h": 14
+    },
+    {
+     "name": "slider_a",
+     "type": "RECTANGLE",
+     "parent": "panel_dark",
+     "xml_x": 10,
+     "xml_y": 134,
+     "screen_x": 170,
+     "screen_y": 134,
+     "w": 140,
+     "h": 16
+    },
+    {
+     "name": "slider_av",
+     "type": "RECTANGLE",
+     "parent": "panel_dark",
+     "xml_x": 130,
+     "xml_y": 160,
+     "screen_x": 290,
+     "screen_y": 160,
+     "w": 16,
+     "h": 70
+    }
+   ]
+  },
+  {
+   "screen": "f_bars_b",
+   "size": [
+    320,
+    240
+   ],
+   "fills": [
+    "SOLID"
+   ],
+   "nodes": [
+    {
+     "name": "empty_bar",
+     "type": "FRAME",
+     "parent": "f_bars_b",
+     "xml_x": 10,
+     "xml_y": 10,
+     "screen_x": 10,
+     "screen_y": 10,
+     "w": 200,
+     "h": 16
+    },
+    {
+     "name": "indicator",
+     "type": "RECTANGLE",
+     "parent": "empty_bar",
+     "xml_x": 0,
+     "xml_y": 0,
+     "screen_x": 10,
+     "screen_y": 10,
+     "w": 0.01,
+     "h": 16
+    },
+    {
+     "name": "third_bar",
+     "type": "FRAME",
+     "parent": "f_bars_b",
+     "xml_x": 10,
+     "xml_y": 36,
+     "screen_x": 10,
+     "screen_y": 36,
+     "w": 200,
+     "h": 16
+    },
+    {
+     "name": "indicator",
+     "type": "RECTANGLE",
+     "parent": "third_bar",
+     "xml_x": 0,
+     "xml_y": 0,
+     "screen_x": 10,
+     "screen_y": 36,
+     "w": 60,
+     "h": 16
+    },
+    {
+     "name": "full_bar",
+     "type": "FRAME",
+     "parent": "f_bars_b",
+     "xml_x": 10,
+     "xml_y": 62,
+     "screen_x": 10,
+     "screen_y": 62,
+     "w": 200,
+     "h": 16
+    },
+    {
+     "name": "indicator",
+     "type": "RECTANGLE",
+     "parent": "full_bar",
+     "xml_x": 0,
+     "xml_y": 0,
+     "screen_x": 10,
+     "screen_y": 62,
+     "w": 200,
+     "h": 16
+    },
+    {
+     "name": "round_bar",
+     "type": "FRAME",
+     "parent": "f_bars_b",
+     "xml_x": 10,
+     "xml_y": 88,
+     "screen_x": 10,
+     "screen_y": 88,
+     "w": 200,
+     "h": 16
+    },
+    {
+     "name": "indicator",
+     "type": "RECTANGLE",
+     "parent": "round_bar",
+     "xml_x": 0,
+     "xml_y": 0,
+     "screen_x": 10,
+     "screen_y": 88,
+     "w": 60,
+     "h": 16
+    },
+    {
+     "name": "rev_bar_100_0",
+     "type": "FRAME",
+     "parent": "f_bars_b",
+     "xml_x": 10,
+     "xml_y": 114,
+     "screen_x": 10,
+     "screen_y": 114,
+     "w": 200,
+     "h": 16
+    },
+    {
+     "name": "indicator",
+     "type": "RECTANGLE",
+     "parent": "rev_bar_100_0",
+     "xml_x": 0,
+     "xml_y": 0,
+     "screen_x": 10,
+     "screen_y": 114,
+     "w": 60,
+     "h": 16
+    },
+    {
+     "name": "tall_bar",
+     "type": "FRAME",
+     "parent": "f_bars_b",
+     "xml_x": 240,
+     "xml_y": 10,
+     "screen_x": 240,
+     "screen_y": 10,
+     "w": 20,
+     "h": 160
+    },
+    {
+     "name": "indicator",
+     "type": "RECTANGLE",
+     "parent": "tall_bar",
+     "xml_x": 0,
+     "xml_y": 112,
+     "screen_x": 240,
+     "screen_y": 122,
+     "w": 20,
+     "h": 48
+    },
+    {
+     "name": "tall_round_bar",
+     "type": "FRAME",
+     "parent": "f_bars_b",
+     "xml_x": 280,
+     "xml_y": 10,
+     "screen_x": 280,
+     "screen_y": 10,
+     "w": 20,
+     "h": 160
+    },
+    {
+     "name": "indicator",
+     "type": "RECTANGLE",
+     "parent": "tall_round_bar",
+     "xml_x": 0,
+     "xml_y": 0,
+     "screen_x": 280,
+     "screen_y": 10,
+     "w": 20,
+     "h": 160
+    }
+   ]
+  },
+  {
+   "screen": "f_sliders_b",
+   "size": [
+    320,
+    240
+   ],
+   "fills": [
+    "SOLID"
+   ],
+   "nodes": [
+    {
+     "name": "round_slider",
+     "type": "FRAME",
+     "parent": "f_sliders_b",
+     "xml_x": 20,
+     "xml_y": 20,
+     "screen_x": 20,
+     "screen_y": 20,
+     "w": 200,
+     "h": 12
+    },
+    {
+     "name": "indicator",
+     "type": "RECTANGLE",
+     "parent": "round_slider",
+     "xml_x": 0,
+     "xml_y": 0,
+     "screen_x": 20,
+     "screen_y": 20,
+     "w": 60,
+     "h": 12
+    },
+    {
+     "name": "knob",
+     "type": "ELLIPSE",
+     "parent": "round_slider",
+     "xml_x": 48,
+     "xml_y": -6,
+     "screen_x": 68,
+     "screen_y": 14,
+     "w": 24,
+     "h": 24
+    },
+    {
+     "name": "square_slider",
+     "type": "FRAME",
+     "parent": "f_sliders_b",
+     "xml_x": 20,
+     "xml_y": 70,
+     "screen_x": 20,
+     "screen_y": 70,
+     "w": 200,
+     "h": 12
+    },
+    {
+     "name": "indicator",
+     "type": "RECTANGLE",
+     "parent": "square_slider",
+     "xml_x": 0,
+     "xml_y": 0,
+     "screen_x": 20,
+     "screen_y": 70,
+     "w": 140,
+     "h": 12
+    },
+    {
+     "name": "knob",
+     "type": "RECTANGLE",
+     "parent": "square_slider",
+     "xml_x": 130,
+     "xml_y": -4,
+     "screen_x": 150,
+     "screen_y": 66,
+     "w": 20,
+     "h": 20
+    },
+    {
+     "name": "empty_slider",
+     "type": "FRAME",
+     "parent": "f_sliders_b",
+     "xml_x": 20,
+     "xml_y": 120,
+     "screen_x": 20,
+     "screen_y": 120,
+     "w": 200,
+     "h": 12
+    },
+    {
+     "name": "indicator",
+     "type": "RECTANGLE",
+     "parent": "empty_slider",
+     "xml_x": 0,
+     "xml_y": 0,
+     "screen_x": 20,
+     "screen_y": 120,
+     "w": 0.01,
+     "h": 12
+    },
+    {
+     "name": "knob",
+     "type": "ELLIPSE",
+     "parent": "empty_slider",
+     "xml_x": 0,
+     "xml_y": -6,
+     "screen_x": 20,
+     "screen_y": 114,
+     "w": 24,
+     "h": 24
+    },
+    {
+     "name": "tall_slider",
+     "type": "FRAME",
+     "parent": "f_sliders_b",
+     "xml_x": 270,
+     "xml_y": 20,
+     "screen_x": 270,
+     "screen_y": 20,
+     "w": 12,
+     "h": 180
+    },
+    {
+     "name": "indicator",
+     "type": "RECTANGLE",
+     "parent": "tall_slider",
+     "xml_x": 0,
+     "xml_y": 126,
+     "screen_x": 270,
+     "screen_y": 146,
+     "w": 12,
+     "h": 54
+    },
+    {
+     "name": "knob",
+     "type": "ELLIPSE",
+     "parent": "tall_slider",
+     "xml_x": -6,
+     "xml_y": 114,
+     "screen_x": 264,
+     "screen_y": 134,
+     "w": 24,
+     "h": 24
+    }
+   ]
+  },
+  {
+   "screen": "f_list_layout",
+   "size": [
+    320,
+    240
+   ],
+   "fills": [
+    "SOLID"
+   ],
+   "nodes": [
+    {
+     "name": "list_padded",
+     "type": "FRAME",
+     "parent": "f_list_layout",
+     "xml_x": 10,
+     "xml_y": 10,
+     "screen_x": 10,
+     "screen_y": 10,
+     "w": 140,
+     "h": 200
+    },
+    {
+     "name": "list_plain",
+     "type": "FRAME",
+     "parent": "f_list_layout",
+     "xml_x": 160,
+     "xml_y": 10,
+     "screen_x": 160,
+     "screen_y": 10,
+     "w": 70,
+     "h": 200
+    },
+    {
+     "name": "grid_cells",
+     "type": "FRAME",
+     "parent": "f_list_layout",
+     "xml_x": 240,
+     "xml_y": 10,
+     "screen_x": 240,
+     "screen_y": 10,
+     "w": 70,
+     "h": 200
+    }
+   ]
+  },
+  {
+   "screen": "f_strokes",
+   "size": [
+    320,
+    240
+   ],
+   "fills": [
+    "SOLID"
+   ],
+   "nodes": [
+    {
+     "name": "btn_inside",
+     "type": "FRAME",
+     "parent": "f_strokes",
+     "xml_x": 20,
+     "xml_y": 30,
+     "screen_x": 20,
+     "screen_y": 30,
+     "w": 120,
+     "h": 40
+    },
+    {
+     "name": "label",
+     "type": "TEXT",
+     "parent": "btn_inside",
+     "xml_x": 39,
+     "xml_y": 12,
+     "screen_x": 59,
+     "screen_y": 42,
+     "w": 43,
+     "h": 17
+    },
+    {
+     "name": "btn_center",
+     "type": "FRAME",
+     "parent": "f_strokes",
+     "xml_x": 20,
+     "xml_y": 100,
+     "screen_x": 20,
+     "screen_y": 100,
+     "w": 120,
+     "h": 40
+    },
+    {
+     "name": "label",
+     "type": "TEXT",
+     "parent": "btn_center",
+     "xml_x": 36,
+     "xml_y": 12,
+     "screen_x": 56,
+     "screen_y": 112,
+     "w": 48,
+     "h": 17
+    },
+    {
+     "name": "btn_outside",
+     "type": "FRAME",
+     "parent": "f_strokes",
+     "xml_x": 20,
+     "xml_y": 170,
+     "screen_x": 20,
+     "screen_y": 170,
+     "w": 120,
+     "h": 40
+    },
+    {
+     "name": "label",
+     "type": "TEXT",
+     "parent": "btn_outside",
+     "xml_x": 32,
+     "xml_y": 12,
+     "screen_x": 52,
+     "screen_y": 182,
+     "w": 56,
+     "h": 17
+    },
+    {
+     "name": "panel_outside",
+     "type": "FRAME",
+     "parent": "f_strokes",
+     "xml_x": 180,
+     "xml_y": 30,
+     "screen_x": 180,
+     "screen_y": 30,
+     "w": 120,
+     "h": 60
+    }
+   ]
+  }
+ ]
+}

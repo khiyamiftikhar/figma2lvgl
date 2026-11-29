@@ -26,6 +26,7 @@ CASES = {
     "events": (FIXTURES / "events.xml", None),
     "features": (FIXTURES / "features" / "features.xml", FIXTURES / "features"),
     "showcase": (FIXTURES / "showcase" / "showcase.xml", FIXTURES / "features"),
+    "styling": (FIXTURES / "styling" / "styling.xml", None),
 }
 
 # Run (L9) but neither pinned by references (L10) nor pressed (L11): the

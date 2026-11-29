@@ -14,7 +14,7 @@ from tests.runtime.harness import keep_artifacts, run_case
 from tests.runtime.showcase import FIGMA_PNGS, metrics, report
 
 
-@pytest.mark.parametrize("case", ["showcase", "features"])
+@pytest.mark.parametrize("case", ["showcase", "features", "styling"])
 def test_progress_report(case, lvgl, tmp_path):
     result = run_case(case, lvgl, tmp_path, mode="render")
     if result.returncode != 0 or not result.done:
