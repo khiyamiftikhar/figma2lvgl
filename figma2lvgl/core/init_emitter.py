@@ -63,6 +63,12 @@ def _emit_node_init(node: ParsedNode, path: str, parent_lv: str) -> str:
             f"    {path}.lv_obj = lv_button_create({parent_lv});",
             f"    lv_obj_set_pos({path}.lv_obj, {node.x}, {node.y});",
             f"    lv_obj_set_size({path}.lv_obj, {node.w}, {node.h});",
+            # At rest only the Figma layer: no theme radius, shadow or padding
+            # (doc 13 rev 2, 3.2; N29). Default-state local styles, so the
+            # theme's pressed, focused, checked and disabled styles still apply.
+            f"    lv_obj_set_style_radius({path}.lv_obj, 0, LV_PART_MAIN);",
+            f"    lv_obj_set_style_shadow_width({path}.lv_obj, 0, LV_PART_MAIN);",
+            f"    lv_obj_set_style_pad_all({path}.lv_obj, 0, LV_PART_MAIN);",
             f"    {{",
             f"        lv_obj_t *lbl = lv_label_create({path}.lv_obj);",
             f"        lv_label_set_text(lbl, {path}.label_text);",

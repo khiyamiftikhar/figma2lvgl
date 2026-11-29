@@ -140,3 +140,82 @@ def test_no_theme_card(output):
 def test_list_without_auto_layout_has_no_layout(output):
     # The application positions its own rows, as in 0.7.0.
     assert _at(output, "list_plain") == [(0, 0), (0, 0)]
+
+
+# Buttons (doc 13 rev 2, 3.2): at rest only the Figma layer; the theme's
+# state styles still apply, and a released button is back to the exact
+# at-rest pixels.
+
+BUTTONS = r"""
+#include <stdio.h>
+#include <string.h>
+#include "lvgl.h"
+#include "%(src)s/ui_f_button_style.c"
+#include "ui_f_button_style.h"
+static uint16_t fb[320 * 240], rest[320 * 240];
+static uint32_t now;
+static uint32_t tick(void) { return now; }
+static void flush(lv_display_t *d, const lv_area_t *a, uint8_t *p) { (void)a; (void)p; lv_display_flush_ready(d); }
+static lv_point_t pt; static int down;
+static void read_cb(lv_indev_t *i, lv_indev_data_t *d) { (void)i; d->point = pt; d->state = down ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED; }
+static void cycles(int n) { while (n--) { now += 5; lv_timer_handler(); } }
+static void render(lv_display_t *d) { lv_obj_invalidate(lv_screen_active()); lv_refr_now(d); }
+static int differ(void) { int n = 0; for (int i = 0; i < 320 * 240; i++) n += fb[i] != rest[i]; return n; }
+int main(void)
+{
+    lv_init(); lv_tick_set_cb(tick);
+    lv_display_t *d = lv_display_create(320, 240);
+    lv_display_set_buffers(d, fb, NULL, sizeof fb, LV_DISPLAY_RENDER_MODE_FULL);
+    lv_display_set_flush_cb(d, flush);
+    lv_indev_t *in = lv_indev_create(); lv_indev_set_type(in, LV_INDEV_TYPE_POINTER); lv_indev_set_read_cb(in, read_cb);
+    ui_f_button_style_init(); ui_f_button_style_load(); cycles(100);
+    lv_obj_t *sq = s_f_button_style.btn_square.lv_obj, *rd = s_f_button_style.btn_round.lv_obj;
+    printf("REST square radius=%%d shadow=%%d pad=%%d\n", (int)lv_obj_get_style_radius(sq, 0),
+           (int)lv_obj_get_style_shadow_width(sq, 0), (int)lv_obj_get_style_pad_left(sq, 0));
+    printf("REST round radius=%%d shadow=%%d\n", (int)lv_obj_get_style_radius(rd, 0), (int)lv_obj_get_style_shadow_width(rd, 0));
+    render(d); memcpy(rest, fb, sizeof fb);
+    lv_area_t a; lv_obj_get_coords(sq, &a); pt.x = (a.x1 + a.x2) / 2; pt.y = (a.y1 + a.y2) / 2;
+    down = 1; cycles(40); render(d);
+    printf("PRESSED changed=%%d state=%%d\n", differ(), lv_obj_has_state(sq, LV_STATE_PRESSED) ? 1 : 0);
+    down = 0; cycles(200); render(d);
+    printf("RELEASED changed=%%d\n", differ());
+    lv_obj_add_state(sq, LV_STATE_DISABLED); cycles(100); render(d);
+    printf("DISABLED changed=%%d\n", differ());
+    lv_obj_remove_state(sq, LV_STATE_DISABLED); cycles(100); render(d);
+    printf("ENABLED changed=%%d\n", differ());
+    return 0;
+}
+"""
+
+
+@pytest.fixture(scope="module")
+def buttons(lvgl, tmp_path_factory):
+    work = tmp_path_factory.mktemp("buttons")
+    ui_src = generate("features", work / "gen")
+    program = work / "buttons.c"
+    import re
+    header = (ui_src / "include" / "ui_f_button_style.h").read_text(encoding="utf-8")
+    stubs = "".join(f"void {cb}(lv_event_t *e) {{ (void)e; }}\n"
+                    for cb in sorted(set(re.findall(r"void (ui_\w+_on_\w+)\(lv_event_t", header))))
+    program.write_text(BUTTONS % {"src": (ui_src / "src").as_posix()} + stubs, encoding="utf-8")
+    exe = build(program, ui_src, lvgl, build_library(lvgl))
+    env = dict(os.environ, ASAN_OPTIONS=ASAN_OPTIONS, UBSAN_OPTIONS=UBSAN_OPTIONS)
+    run = subprocess.run([str(exe)], capture_output=True, text=True, env=env, timeout=120)
+    assert run.returncode == 0, run.stdout + run.stderr
+    return {l.split()[0] + (" " + l.split()[1] if l.startswith("REST") else ""): l for l in run.stdout.splitlines()}
+
+
+def test_button_at_rest_is_the_figma_layer(buttons):
+    assert buttons["REST square"].endswith("radius=0 shadow=0 pad=0")
+    assert buttons["REST round"].endswith("radius=8 shadow=0")      # Figma's cornerRadius
+
+
+def test_pressed_button_changes_and_comes_back_exactly(buttons):
+    pressed = int(buttons["PRESSED"].split("changed=")[1].split()[0])
+    assert pressed > 0 and buttons["PRESSED"].endswith("state=1")
+    assert buttons["RELEASED"] == "RELEASED changed=0"
+
+
+def test_disabled_look_applies_and_goes_away(buttons):
+    assert int(buttons["DISABLED"].split("changed=")[1]) > 0
+    assert buttons["ENABLED"] == "ENABLED changed=0"

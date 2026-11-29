@@ -123,6 +123,9 @@ void ui_f_tiny_init(void)
     s_f_tiny.btn_4x4.lv_obj = lv_button_create(s_f_tiny.lv_screen);
     lv_obj_set_pos(s_f_tiny.btn_4x4.lv_obj, 20, 20);
     lv_obj_set_size(s_f_tiny.btn_4x4.lv_obj, 4, 4);
+    lv_obj_set_style_radius(s_f_tiny.btn_4x4.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_f_tiny.btn_4x4.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_f_tiny.btn_4x4.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_f_tiny.btn_4x4.lv_obj);
         lv_label_set_text(lbl, s_f_tiny.btn_4x4.label_text);
@@ -138,6 +141,9 @@ void ui_f_tiny_init(void)
     s_f_tiny.btn_1x1.lv_obj = lv_button_create(s_f_tiny.lv_screen);
     lv_obj_set_pos(s_f_tiny.btn_1x1.lv_obj, 60, 20);
     lv_obj_set_size(s_f_tiny.btn_1x1.lv_obj, 1, 1);
+    lv_obj_set_style_radius(s_f_tiny.btn_1x1.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_f_tiny.btn_1x1.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_f_tiny.btn_1x1.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_f_tiny.btn_1x1.lv_obj);
         lv_label_set_text(lbl, s_f_tiny.btn_1x1.label_text);

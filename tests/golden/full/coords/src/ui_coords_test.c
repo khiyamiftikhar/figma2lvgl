@@ -165,6 +165,9 @@ void ui_coords_test_init(void)
     s_coords_test.btn_a.lv_obj = lv_button_create(s_coords_test.lv_screen);
     lv_obj_set_pos(s_coords_test.btn_a.lv_obj, 20, 30);
     lv_obj_set_size(s_coords_test.btn_a.lv_obj, 60, 30);
+    lv_obj_set_style_radius(s_coords_test.btn_a.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_coords_test.btn_a.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_coords_test.btn_a.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_coords_test.btn_a.lv_obj);
         lv_label_set_text(lbl, s_coords_test.btn_a.label_text);
@@ -180,6 +183,9 @@ void ui_coords_test_init(void)
     s_coords_test.btn_b.lv_obj = lv_button_create(s_coords_test.lv_screen);
     lv_obj_set_pos(s_coords_test.btn_b.lv_obj, 175, 45);
     lv_obj_set_size(s_coords_test.btn_b.lv_obj, 60, 30);
+    lv_obj_set_style_radius(s_coords_test.btn_b.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_coords_test.btn_b.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_coords_test.btn_b.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_coords_test.btn_b.lv_obj);
         lv_label_set_text(lbl, s_coords_test.btn_b.label_text);
@@ -195,6 +201,9 @@ void ui_coords_test_init(void)
     s_coords_test.btn_c.lv_obj = lv_button_create(s_coords_test.lv_screen);
     lv_obj_set_pos(s_coords_test.btn_c.lv_obj, 40, 160);
     lv_obj_set_size(s_coords_test.btn_c.lv_obj, 60, 30);
+    lv_obj_set_style_radius(s_coords_test.btn_c.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_coords_test.btn_c.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_coords_test.btn_c.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_coords_test.btn_c.lv_obj);
         lv_label_set_text(lbl, s_coords_test.btn_c.label_text);
@@ -210,6 +219,9 @@ void ui_coords_test_init(void)
     s_coords_test.btn_d.lv_obj = lv_button_create(s_coords_test.lv_screen);
     lv_obj_set_pos(s_coords_test.btn_d.lv_obj, 195, 175);
     lv_obj_set_size(s_coords_test.btn_d.lv_obj, 60, 30);
+    lv_obj_set_style_radius(s_coords_test.btn_d.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_coords_test.btn_d.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_coords_test.btn_d.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_coords_test.btn_d.lv_obj);
         lv_label_set_text(lbl, s_coords_test.btn_d.label_text);
@@ -225,6 +237,9 @@ void ui_coords_test_init(void)
     s_coords_test.btn_ghost.lv_obj = lv_button_create(s_coords_test.lv_screen);
     lv_obj_set_pos(s_coords_test.btn_ghost.lv_obj, 180, 360);
     lv_obj_set_size(s_coords_test.btn_ghost.lv_obj, 60, 30);
+    lv_obj_set_style_radius(s_coords_test.btn_ghost.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_coords_test.btn_ghost.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_coords_test.btn_ghost.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_coords_test.btn_ghost.lv_obj);
         lv_label_set_text(lbl, s_coords_test.btn_ghost.label_text);

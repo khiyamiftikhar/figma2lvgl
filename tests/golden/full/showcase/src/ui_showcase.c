@@ -492,6 +492,9 @@ void ui_showcase_init(void)
     s_showcase.btn_ok.lv_obj = lv_button_create(s_showcase.lv_screen);
     lv_obj_set_pos(s_showcase.btn_ok.lv_obj, 12, 52);
     lv_obj_set_size(s_showcase.btn_ok.lv_obj, 100, 40);
+    lv_obj_set_style_radius(s_showcase.btn_ok.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_showcase.btn_ok.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_showcase.btn_ok.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_showcase.btn_ok.lv_obj);
         lv_label_set_text(lbl, s_showcase.btn_ok.label_text);
@@ -507,6 +510,9 @@ void ui_showcase_init(void)
     s_showcase.btn_cancel.lv_obj = lv_button_create(s_showcase.lv_screen);
     lv_obj_set_pos(s_showcase.btn_cancel.lv_obj, 122, 52);
     lv_obj_set_size(s_showcase.btn_cancel.lv_obj, 100, 40);
+    lv_obj_set_style_radius(s_showcase.btn_cancel.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_showcase.btn_cancel.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_showcase.btn_cancel.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_showcase.btn_cancel.lv_obj);
         lv_label_set_text(lbl, s_showcase.btn_cancel.label_text);
@@ -590,6 +596,9 @@ void ui_showcase_init(void)
     s_showcase.btn_shadow.lv_obj = lv_button_create(s_showcase.lv_screen);
     lv_obj_set_pos(s_showcase.btn_shadow.lv_obj, 270, 100);
     lv_obj_set_size(s_showcase.btn_shadow.lv_obj, 200, 40);
+    lv_obj_set_style_radius(s_showcase.btn_shadow.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_showcase.btn_shadow.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_showcase.btn_shadow.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_showcase.btn_shadow.lv_obj);
         lv_label_set_text(lbl, s_showcase.btn_shadow.label_text);
@@ -623,6 +632,9 @@ void ui_showcase_init(void)
     s_showcase.btn_icon.lv_obj = lv_button_create(s_showcase.lv_screen);
     lv_obj_set_pos(s_showcase.btn_icon.lv_obj, 330, 236);
     lv_obj_set_size(s_showcase.btn_icon.lv_obj, 140, 36);
+    lv_obj_set_style_radius(s_showcase.btn_icon.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_showcase.btn_icon.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_showcase.btn_icon.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_showcase.btn_icon.lv_obj);
         lv_label_set_text(lbl, s_showcase.btn_icon.label_text);
@@ -678,6 +690,9 @@ void ui_showcase_init(void)
     s_showcase.panel_row.btn_fill_a.lv_obj = lv_button_create(s_showcase.panel_row.lv_obj);
     lv_obj_set_pos(s_showcase.panel_row.btn_fill_a.lv_obj, 6, 6);
     lv_obj_set_size(s_showcase.panel_row.btn_fill_a.lv_obj, 91, 32);
+    lv_obj_set_style_radius(s_showcase.panel_row.btn_fill_a.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_showcase.panel_row.btn_fill_a.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_showcase.panel_row.btn_fill_a.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_showcase.panel_row.btn_fill_a.lv_obj);
         lv_label_set_text(lbl, s_showcase.panel_row.btn_fill_a.label_text);
@@ -693,6 +708,9 @@ void ui_showcase_init(void)
     s_showcase.panel_row.btn_fill_b.lv_obj = lv_button_create(s_showcase.panel_row.lv_obj);
     lv_obj_set_pos(s_showcase.panel_row.btn_fill_b.lv_obj, 103, 6);
     lv_obj_set_size(s_showcase.panel_row.btn_fill_b.lv_obj, 91, 32);
+    lv_obj_set_style_radius(s_showcase.panel_row.btn_fill_b.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_showcase.panel_row.btn_fill_b.lv_obj, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_showcase.panel_row.btn_fill_b.lv_obj, 0, LV_PART_MAIN);
     {
         lv_obj_t *lbl = lv_label_create(s_showcase.panel_row.btn_fill_b.lv_obj);
         lv_label_set_text(lbl, s_showcase.panel_row.btn_fill_b.label_text);
