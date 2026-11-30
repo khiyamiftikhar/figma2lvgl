@@ -10,6 +10,7 @@ import logging
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -21,9 +22,20 @@ from tests.image_support import (ALPHA, OPAQUE, declared, expected_bytes, frame,
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def on_0_8(reason):
+def on_0_8(reason, condition=True):
     """Fails on 0.8.0 at the named check (v0.9.0 PR 1's list)."""
-    return pytest.mark.xfail(strict=True, reason=f"0.8.0: {reason}")
+    return pytest.mark.xfail(condition, strict=True, reason=f"0.8.0: {reason}")
+
+
+def _case_sensitive_files() -> bool:
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "a.png").write_bytes(b"")
+        return not (Path(tmp) / "A.PNG").exists()
+
+
+# 0.8.0 found `<asset>.png` with Path.exists(): on Windows and macOS that
+# ignores case (doc 14, section 2).
+CASE_SENSITIVE = _case_sensitive_files()
 
 
 INDENT = "\n       "
@@ -145,7 +157,9 @@ def test_no_unused_png_no_line(work, caplog):
     pytest.param("icon heart.png", marks=on_0_8("reported missing")),
     pytest.param("Icon-Heart.png", marks=on_0_8("reported missing")),
     pytest.param("ICON_HEART.PNG", marks=on_0_8("reported missing")),
-    pytest.param("icon_heart.PNG", marks=on_0_8("reported missing")),
+    pytest.param("icon_heart.PNG", marks=on_0_8(
+        "reported missing (on a case-sensitive file system; elsewhere 0.8.0 finds it)",
+        CASE_SENSITIVE)),
 ])
 def test_spellings_match_and_the_symbol_is_the_asset(work, file):
     xml, images, dest = work
