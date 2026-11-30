@@ -1,7 +1,7 @@
 // Board check: shows figma2lvgl's test frames one by one, with a status
 // area below them (the frames are 320 x 240, the display 320 x 480).
 // Plain LVGL: the same code renders the expected pictures on a PC
-// (board_check/render_expected.py).
+// (render_expected.py).
 #pragma once
 
 #include "lvgl.h"

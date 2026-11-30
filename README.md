@@ -598,9 +598,12 @@ See the `examples/` folder for ready-to-use project setups:
 ```
 examples/
   espidf/
-    ili9486/        ← ESP32 + ILI9486 320×480 display (build steps in its README.md)
-      board_check/  ← test frames and pictures to check a release on the board
+    ili9486/        ← ESP32 + ILI9486 320×480 display: a starting point for your app
+    board_check/    ← test frames and pictures to check a release on that board
+    common/         ← the display and touch driver both share
 ```
+
+Each has its build steps in its README.md.
 
 More platform examples (STM32, Zephyr, bare-metal) coming soon.
 

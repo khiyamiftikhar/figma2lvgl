@@ -2,12 +2,12 @@
 
 The board check shows the same frames the tests compare with Figma's PNGs,
 so what the board draws can be checked against a known reference
-(board_check/expected/). Run from the repository root after changing FRAMES
-or the fixtures:
+(expected/). Run from the repository root after changing FRAMES or the
+fixtures:
 
-    python examples/espidf/ili9486/board_check/make_design.py
+    python examples/espidf/board_check/make_design.py
 
-It writes board_check.xml (and copies its images) and
+It writes design/board_check.xml (and copies its images there) and
 main/board_check_screens.c: the list of screens and every callback the
 generated headers declare, each reporting its event on the status line.
 """
@@ -20,8 +20,9 @@ import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
 HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+DESIGN = HERE / "design"
 FIXTURES = ROOT / "tests" / "fixtures"
 
 # (fixture, frame) in the order the board shows them. f_text_sizes is left
@@ -61,18 +62,18 @@ def main():
     for fixture, frame in FRAMES:
         node = next(c for c in pages[fixture].find("children") if c.get("name") == frame)
         kids.append(node)
-    ET.ElementTree(out).write(HERE / "board_check.xml", encoding="utf-8", xml_declaration=True)
+    ET.ElementTree(out).write(DESIGN / "board_check.xml", encoding="utf-8", xml_declaration=True)
     for image in IMAGES:
-        shutil.copyfile(FIXTURES / "features" / image, HERE / image)
-    print(f"{len(FRAMES)} frames -> {HERE / 'board_check.xml'}")
+        shutil.copyfile(FIXTURES / "features" / image, DESIGN / image)
+    print(f"{len(FRAMES)} frames -> {DESIGN / 'board_check.xml'}")
     write_screen_table()
 
 
 def write_screen_table():
     """main/board_check_screens.c from the headers figma2lvgl generates."""
     with tempfile.TemporaryDirectory() as tmp:
-        subprocess.run([sys.executable, "-m", "figma2lvgl.main", "-x", str(HERE / "board_check.xml"),
-                        "-i", str(HERE), "-d", tmp, "-y"], check=True, cwd=ROOT,
+        subprocess.run([sys.executable, "-m", "figma2lvgl.main", "-x", str(DESIGN / "board_check.xml"),
+                        "-i", str(DESIGN), "-d", tmp, "-y"], check=True, cwd=ROOT,
                        stdout=subprocess.DEVNULL)
         headers = {f: (Path(tmp) / "ui_src" / "include" / f"ui_{f}.h").read_text(encoding="utf-8")
                    for _, f in FRAMES}
@@ -92,9 +93,9 @@ def write_screen_table():
         for cb in re.findall(r"void (ui_\w+_on_\w+)\(lv_event_t \*e\);", headers[f]):
             event = cb[len(f"ui_{f}_on_"):]
             lines += [f"void {cb}(lv_event_t *e) {{ board_check_event(\"{event}\", e); }}"]
-    (HERE.parent / "main" / "board_check_screens.c").write_text("\n".join(lines) + "\n",
+    (HERE / "main" / "board_check_screens.c").write_text("\n".join(lines) + "\n",
                                                                 encoding="utf-8")
-    print(f"screen table -> {HERE.parent / 'main' / 'board_check_screens.c'}")
+    print(f"screen table -> {HERE / 'main' / 'board_check_screens.c'}")
 
 
 if __name__ == "__main__":

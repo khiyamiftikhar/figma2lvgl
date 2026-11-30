@@ -287,14 +287,14 @@ jobs:
       - name: Generate ui_src from the board check design
         run: >
           python -m figma2lvgl.main
-          -x examples/espidf/ili9486/board_check/board_check.xml
-          -i examples/espidf/ili9486/board_check
+          -x examples/espidf/board_check/design/board_check.xml
+          -i examples/espidf/board_check/design
           -d "$RUNNER_TEMP/board_check" -y
           --lvgl-tool figma2lvgl/tools/LVGLImage.py
       - name: The board check's screen table matches its design
         run: |
-          python examples/espidf/ili9486/board_check/make_design.py
-          git diff --exit-code -- examples/espidf/ili9486
+          python examples/espidf/board_check/make_design.py
+          git diff --exit-code -- examples/espidf/board_check
       - uses: actions/upload-artifact@v4
         with:
           name: example-ui-src
@@ -331,9 +331,11 @@ jobs:
         run: |
           . "$IDF_PATH/export.sh"
           cd examples/espidf/ili9486
-          idf.py -B build -D SDKCONFIG=build/sdkconfig \
-            -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.defaults.${IDF_TARGET}" \
-            set-target "$IDF_TARGET" build
+          # The defaults files come from the project's CMakeLists.txt.
+          idf.py -B build -D SDKCONFIG=build/sdkconfig set-target "$IDF_TARGET" build
+          # The shared and the target's defaults were applied (C3 pins).
+          grep -x "CONFIG_ILI9486_PIN_MOSI=7" build/sdkconfig
+          grep -x "CONFIG_EXAMPLE_TOUCH_PIN_CS=1" build/sdkconfig
       - uses: actions/download-artifact@v4
         with:
           name: board-check-ui-src
@@ -345,10 +347,11 @@ jobs:
           IDF_TARGET: ${{ matrix.target }}
         run: |
           . "$IDF_PATH/export.sh"
-          cd examples/espidf/ili9486
-          idf.py -B build_board_check -D SDKCONFIG=build_board_check/sdkconfig \
-            -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.defaults.${IDF_TARGET};sdkconfig.defaults.board_check" \
-            set-target "$IDF_TARGET" build
+          cd examples/espidf/board_check
+          idf.py -B build -D SDKCONFIG=build/sdkconfig set-target "$IDF_TARGET" build
+          # Shared, target and the project's own defaults were applied.
+          grep -x "CONFIG_ILI9486_PIN_MOSI=7" build/sdkconfig
+          grep -x "CONFIG_LV_FONT_MONTSERRAT_20=y" build/sdkconfig
 
   ci-ok:
     # One check to require in branch protection: green only when every job

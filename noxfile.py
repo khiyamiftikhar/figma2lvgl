@@ -96,7 +96,7 @@ def espidf(session):
                 "--lvgl-tool", str(ROOT / "figma2lvgl" / "tools" / "LVGLImage.py"))
     build = out / f"build_{target}"
     env = {"FIGMA2LVGL_UI_SRC": str(out / "ui_src"), "IDF_TARGET": target}
+    # The defaults files come from the project's CMakeLists.txt.
     session.run("idf.py", "-C", str(EXAMPLE), "-B", str(build),
                 "-D", f"SDKCONFIG={build / 'sdkconfig'}",
-                "-D", f"SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.defaults.{target}",
                 "set-target", target, "build", external=True, env=env)
