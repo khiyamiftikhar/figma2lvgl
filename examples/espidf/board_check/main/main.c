@@ -1,5 +1,5 @@
-// The board check's application: display, touch, then board_check_start().
-// Selected by "figma2lvgl example" -> "Board check" (board_check/README.md).
+// The board check's application: display, touch, then board_check_start()
+// (README.md).
 #include "ili9486.h"
 #include "touch.h"
 #include "board_check.h"

@@ -1,0 +1,8 @@
+# The board check's own settings, applied after the shared board settings
+# (CMakeLists.txt). The fonts the test frames use, and 20 for the status
+# line; the pictures in expected/ were rendered with them.
+CONFIG_LV_FONT_MONTSERRAT_12=y
+CONFIG_LV_FONT_MONTSERRAT_14=y
+CONFIG_LV_FONT_MONTSERRAT_16=y
+CONFIG_LV_FONT_MONTSERRAT_18=y
+CONFIG_LV_FONT_MONTSERRAT_20=y

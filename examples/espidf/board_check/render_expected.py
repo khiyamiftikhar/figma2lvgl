@@ -5,7 +5,7 @@ display (as the ILI9486) with the test suite's lv_conf.h, and writes, per
 screen, expected/<nn>_<frame>.png: Figma's export of the frame on the left,
 the expected display on the right. Run from the repository root:
 
-    LVGL_DIR=<LVGL v9.3.0 checkout> python examples/espidf/ili9486/board_check/render_expected.py
+    LVGL_DIR=<LVGL v9.3.0 checkout> python examples/espidf/board_check/render_expected.py
 """
 
 import os
@@ -15,7 +15,7 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[3]
+ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT))
 
 from tests.runtime.harness import DEFINES, LV_CONF_DIR  # noqa: E402
@@ -76,12 +76,12 @@ def render(lvgl: Path, out: Path):
         old.unlink()
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        subprocess.run([sys.executable, "-m", "figma2lvgl.main", "-x", str(HERE / "board_check.xml"),
-                        "-i", str(HERE), "-d", str(tmp), "-y"], check=True, cwd=ROOT,
+        subprocess.run([sys.executable, "-m", "figma2lvgl.main", "-x", str(HERE / "design" / "board_check.xml"),
+                        "-i", str(HERE / "design"), "-d", str(tmp), "-y"], check=True, cwd=ROOT,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         ui = tmp / "ui_src"
         (tmp / "host_main.c").write_text(HOST_MAIN % {"w": W, "h": H}, encoding="utf-8")
-        main_dir = HERE.parent / "main"
+        main_dir = HERE / "main"
         sources = [tmp / "host_main.c", main_dir / "board_check.c", main_dir / "board_check_screens.c",
                    *sorted((ui / "src").glob("*.c")), *sorted((ui / "priv_src").glob("*.c"))]
         exe = tmp / "render"

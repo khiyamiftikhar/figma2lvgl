@@ -1,14 +1,4 @@
-menu "figma2lvgl example"
-
-    config EXAMPLE_BOARD_CHECK
-        bool "Board check: show figma2lvgl's test frames"
-        default n
-        help
-            Instead of the home screen, show the test frames of
-            board_check/board_check.xml one by one, with Prev and Next
-            buttons below them. Compare each with its picture in
-            board_check/expected/. Generate ui_src from board_check.xml
-            first (see board_check/README.md).
+menu "ILI9486 board (figma2lvgl examples)"
 
     config EXAMPLE_TOUCH_PIN_CS
         int "XPT2046 touch chip-select GPIO"
