@@ -11,6 +11,7 @@ import subprocess
 from pathlib import Path
 
 import png
+import pytest
 
 from figma2lvgl.tools.image_converter import convert_images, color_format_for
 from tests.runtime.lvgl_lib import DEFINES, LV_CONF_DIR, SAN_FLAGS, build_library
@@ -103,3 +104,29 @@ def test_opaque_png_stays_rgb565(tmp_path):
         png.Writer(2, 1, greyscale=False, alpha=True).write(f, [[1, 2, 3, 255, 4, 5, 6, 255]])
     assert color_format_for(image, "RGB565") == "RGB565"
     assert color_format_for(image, "ARGB8888") == "ARGB8888"
+
+
+@pytest.mark.xfail(strict=True, reason="0.8.0: 'Alpha Test.png' is reported missing for the asset alpha_test")
+def test_transparency_through_the_cli_with_a_figma_file_name(lvgl, tmp_path):
+    """Doc 14 rev 3, section 5: the exact-pixel test on an image found by
+    rule 2 (the PNG named like its layer, not like its asset)."""
+    from tests.image_support import frame, instance, run, write_design
+    design = write_design(tmp_path / "d.xml", frame("home", instance("Alpha Test")))
+    with open(tmp_path / "Alpha Test.png", "wb") as f:
+        png.Writer(len(PIXELS), 1, greyscale=False, alpha=True).write(
+            f, [[c for p in PIXELS for c in p]])
+    assert run("-x", design, "-d", tmp_path / "out", "-y") == 0
+    ui = tmp_path / "out" / "ui_src"
+    image = ui / "priv_src" / "alpha_test.c"
+
+    program = tmp_path / "alpha.c"
+    program.write_text(PROGRAM % (BACKGROUND, len(PIXELS)), encoding="utf-8")
+    exe = tmp_path / "alpha"
+    subprocess.run(["gcc", *SAN_FLAGS, *DEFINES, f"-I{LV_CONF_DIR}", f"-I{lvgl}",
+                    f"-I{ui / 'priv_include'}", str(program), str(image),
+                    str(build_library(lvgl)), "-lm", "-o", str(exe)],
+                   check=True, capture_output=True, text=True)
+    got = [int(line, 16) for line in
+           subprocess.run([str(exe)], check=True, capture_output=True, text=True).stdout.split()]
+    bg = rgb565(BACKGROUND >> 16, (BACKGROUND >> 8) & 255, BACKGROUND & 255)
+    assert got == [mix565(rgb565(r, g, b), bg, a) for r, g, b, a in PIXELS]
