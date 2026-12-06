@@ -16,6 +16,7 @@ from figma2lvgl.core.widget_type import WidgetType
 from figma2lvgl.core.config_writer import write_ui_config
 from figma2lvgl.core.figma_parser import parse_design
 from figma2lvgl.core.generator import generate_screen
+from figma2lvgl.core.images import image_needs
 from figma2lvgl.main import STATIC_SRC, check_names
 
 PARSER_LOGGER = "figma2lvgl.core.figma_parser"
@@ -133,9 +134,9 @@ def check_invariants(run: Run, page) -> None:
             for member in re.findall(r"^\s*\}\s*(\w+);", text, re.M):
                 assert naming.is_valid_identifier(member), member
 
-    # Section 5: symbols, macros, files (no images in these designs).
-    with tempfile.TemporaryDirectory() as empty:
-        assert check_names(screens, Path(empty)) == []
+    # Section 5: symbols, macros, files, with the design's images under
+    # their asset names (doc 14, 3.4).
+    assert check_names(screens, sorted(image_needs(screens))) == []
 
 
 def _with_paths(nodes, prefix=()):

@@ -75,8 +75,6 @@ def outcome(code, records, images, ui: Path):
     return code, errors, converted, unused
 
 
-@pytest.mark.xfail(strict=True, reason="0.8.0: rule 2 names are reported missing; "
-                   "several candidates aren't an error; errors are printed, not logged")
 @given(case=cases())
 def test_image_step_matches_the_model(case):
     want = expect(case)

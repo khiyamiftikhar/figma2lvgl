@@ -79,7 +79,7 @@ def test_transparent_png_keeps_its_alpha(lvgl, tmp_path):
     assert color_format_for(image, "RGB565") == "RGB565A8"
 
     src, inc = tmp_path / "priv_src", tmp_path / "priv_include"
-    assert convert_images(assets, src, inc, LVGL_TOOL)
+    assert convert_images({"alpha_test": image}, src, inc, LVGL_TOOL)
     assert "LV_COLOR_FORMAT_RGB565A8" in (src / "alpha_test.c").read_text(encoding="utf-8")
 
     program = tmp_path / "alpha.c"
@@ -106,7 +106,6 @@ def test_opaque_png_stays_rgb565(tmp_path):
     assert color_format_for(image, "ARGB8888") == "ARGB8888"
 
 
-@pytest.mark.xfail(strict=True, reason="0.8.0: 'Alpha Test.png' is reported missing for the asset alpha_test")
 def test_transparency_through_the_cli_with_a_figma_file_name(lvgl, tmp_path):
     """Doc 14 rev 3, section 5: the exact-pixel test on an image found by
     rule 2 (the PNG named like its layer, not like its asset)."""

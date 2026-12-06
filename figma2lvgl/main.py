@@ -20,6 +20,7 @@ from figma2lvgl.core.generator import generate_screen
 from figma2lvgl.core.utils.utils import write_file
 from figma2lvgl.core.config_writer import write_ui_config
 from figma2lvgl.core import output
+from figma2lvgl.core import images
 from figma2lvgl.tools.image_converter import convert_images
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
@@ -79,34 +80,21 @@ def confirm_overwrite(ui_src: Path, auto_yes: bool = False) -> bool:
 
 
 # -------------------------------------------------
-# Step 5: required assets exist
+# Step 5: the PNG of every used image (design doc 14, 3.1-3.5)
 # -------------------------------------------------
-def required_assets(screens):
-    names = set()
-    for screen in screens:
-        names.update(screen.get_required_assets())
-    return sorted(names)
-
-
-def validate_assets(screens, images_dir: Path) -> bool:
-    missing = [
-        images_dir / f"{asset_id}.png"
-        for asset_id in required_assets(screens)
-        if not (images_dir / f"{asset_id}.png").exists()
-    ]
-
-    if missing:
-        print("\n==========================================")
-        print(" ASSET VALIDATION FAILED")
-        print("==========================================")
-        print("The following image files are missing:\n")
-        for m in missing:
-            print("  -", m)
-        print("\nPlease add the missing files and run again.")
-        print("==========================================\n")
-        return False
-
-    return True
+def find_images(screens, images_dir: Path):
+    """{asset: PNG} for every image the design uses, or None after logging
+    every problem. Nothing else in the folder is opened."""
+    lookup = images.find_pngs(images.image_needs(screens), images_dir)
+    for message in lookup.errors:
+        logger.error("%s", message)
+    if lookup.errors:
+        return None
+    line = images.unused_line(len(lookup.unused), images_dir)
+    if line:
+        logger.info("%s", line)
+        logger.debug("Not used by the design: %s", ", ".join(lookup.unused))
+    return lookup.found
 
 
 # -------------------------------------------------
@@ -115,19 +103,11 @@ def validate_assets(screens, images_dir: Path) -> bool:
 BUNDLED_GUARDS = ("UI_STYLE_H", "UI_DEFS_H")
 
 
-def check_names(screens, images_dir: Path) -> list[str]:
+def check_names(screens, assets) -> list[str]:
     """Check the planned output before anything is written: linker
     symbols, header-guard macros and file paths (case-insensitive) must each
-    be produced once. Returns error messages."""
-    pngs = sorted(p.stem for p in images_dir.glob("*.png"))
-    problems = [
-        f"image file {stem}.png would replace figma2lvgl's own {stem}.c; rename it "
-        f"(a layer named '{stem}' uses image_{stem}.png)"
-        for stem in pngs if stem.casefold() in naming.RESERVED_FILE_STEMS
-    ]
-    if problems:
-        return problems
-
+    be produced once. Images are the used ones, under their asset names,
+    which never use a reserved stem (doc 10, 4.5). Returns error messages."""
     m = naming.OutputManifest()
     for screen in screens:
         for name in screen.symbols.values():
@@ -138,9 +118,9 @@ def check_names(screens, images_dir: Path) -> list[str]:
         m.macros.append((f"UI_{screen.snake.upper()}_H", screen.name))
         m.files.append((f"include/ui_{screen.snake}.h", screen.name))
         m.files.append((f"src/ui_{screen.snake}.c", screen.name))
-    for stem in pngs:
-        m.symbols.append((stem, f"{stem}.png"))
-        m.files.append((f"priv_src/{stem}.c", f"{stem}.png"))
+    for asset in assets:
+        m.symbols.append((asset, f"image {asset}"))
+        m.files.append((f"priv_src/{asset}.c", f"image {asset}"))
     for guard in BUNDLED_GUARDS:
         m.macros.append((guard, "figma2lvgl"))
     for f in sorted(STATIC_SRC.glob("*.h")):
@@ -280,13 +260,13 @@ def parse_args(argv=None):
 # -------------------------------------------------
 # Step 10: everything that goes into the new ui_src/
 # -------------------------------------------------
-def build_output(tree: output.OutputTree, screens, images_dir: Path,
+def build_output(tree: output.OutputTree, screens, found: dict,
                  lvgl_tool: Path, color_format: str) -> None:
-    # 1. Images (LVGLImage.py runs as a separate process; its files are
-    #    recorded by listing the folders it wrote to).
+    # 1. The used images (LVGLImage.py runs as a separate process; its files
+    #    are recorded by listing the folders it wrote to).
     priv_src = tree.dir("priv_src")
     priv_inc = tree.dir("priv_include")
-    if not convert_images(images_dir, priv_src, priv_inc, lvgl_tool,
+    if not convert_images(found, priv_src, priv_inc, lvgl_tool,
                           color_format=color_format):
         raise output.OutputError("image conversion failed (see the error above).")
     tree.record_tree("priv_src")
@@ -405,13 +385,14 @@ def main(argv=None):
         logger.error("%s", e)
         sys.exit(1)
 
-    # Step 5: assets.
-    if not validate_assets(screens, images_dir):
+    # Step 5: the PNG of every used image (doc 14).
+    found = find_images(screens, images_dir)
+    if found is None:
         sys.exit(1)
-    assets = required_assets(screens)
+    assets = sorted(found)
 
     # Step 5b: every generated name once per name space (doc 10, section 5).
-    problems = check_names(screens, images_dir)
+    problems = check_names(screens, assets)
     if problems:
         for problem in problems:
             logger.error("%s", problem)
@@ -437,7 +418,7 @@ def main(argv=None):
                 sys.exit(0)
 
             def build(t):                                       # step 10
-                build_output(t, screens, images_dir, lvgl_tool, args.color_format)
+                build_output(t, screens, found, lvgl_tool, args.color_format)
 
             def validate(t):                                    # step 11
                 validate_output(t, screens, assets)
