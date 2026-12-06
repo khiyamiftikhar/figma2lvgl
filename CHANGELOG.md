@@ -1,5 +1,60 @@
 # Changelog
 
+## [0.9.0] - 2026-12-06
+
+The image step converts only the images the design uses, finds each PNG
+by a rule that includes Figma's export names, and reports every problem
+before writing anything (design repo, `docs/design/14_image_contract.md`
+rev 3; findings N8, N10).
+
+### Breaking
+- **A PNG the design doesn't use is no longer converted.** Application code
+  that declared such an image itself (`LV_IMG_DECLARE(logo)`) loses it: add
+  the image to the design, or convert it with LVGL's `LVGLImage.py` (bundled
+  in `tools/`).
+
+### Changed
+- **Which PNG:** a PNG directly in the images folder is an image's when its
+  name is the image's name, or becomes it the way a layer's name does:
+  Figma's export name (`Wi-Fi Icon.png` for the layer `Wi-Fi Icon`) works
+  without renaming. An image named from the counter (`image_1`) needs its
+  exact name.
+- **Errors, before anything is written:** a missing PNG names the image,
+  the layers that use it, and the names that would work; two PNGs for one
+  image (even with one exact) are an error naming both. Every problem is
+  listed in one run; the previous `ui_src/` stays as it was.
+- **Unused files** are ignored and never opened; the run counts them at
+  INFO level and lists them with `-v`.
+- **A design without images** converts nothing and doesn't need `pypng`,
+  `lz4` or `LVGLImage.py`.
+- The generated image file and symbol are always the image's name,
+  whatever the PNG is called.
+
+### Fixed
+- **Image files include `"lvgl.h"`** like every other generated file (N10).
+  Until now they fell back to `"lvgl/lvgl.h"` unless
+  `LV_LVGL_H_INCLUDE_SIMPLE` (or ESP-IDF) was defined, so a project that
+  compiled the screens could fail on the images.
+- An unused PNG with a name that isn't a C identifier (`my icon.png`) made
+  every screen fail to compile, even in a design without images.
+- An unused `assets.png` or `ui_style.png` stopped generation.
+- On Windows and macOS, `Icon_Heart.png` for the image `icon_heart` passed
+  the check but produced the symbol `Icon_Heart`, so the build failed to
+  link.
+- An empty or corrupt PNG in the folder crashed the run, used or not; a
+  used one is now an error naming the file, and an unused one is ignored.
+
+### Tests
+- Every rule of doc 14 as an exact test, written before the change (29
+  failed on 0.8.0, each at a named check): matching for every spelling,
+  exact error texts, output unchanged after every error, the N10 include,
+  a design without images with `pypng` and `lz4` blocked.
+- Conversion fidelity: an opaque and a transparent PNG, named unlike their
+  images, compared byte for byte with LVGL's RGB565 and RGB565A8 formats.
+- A property test against a reference model written from the doc (random
+  designs and folders: spellings, duplicates, unused names, subfolders),
+  and a compiled variant.
+
 ## [0.8.0] - 2026-11-29
 
 Screens look like their Figma frames: the screen's fill, buttons, lists and
