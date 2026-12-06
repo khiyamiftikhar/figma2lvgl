@@ -139,7 +139,10 @@ def test_error_fixtures(tmp_path, xml, layers):
     assert not (tmp_path / "ui_src").exists()
 
 
-def test_png_with_reserved_stem_rejected(tmp_path):
+def test_unused_png_with_reserved_stem_cant_replace_bundled_file(tmp_path):
+    """N17's protection under doc 14 (3.5): an unused `ui_style.png` is
+    ignored, so figma2lvgl's own ui_style.c is the bundled one. (Until
+    0.8.0 the file was converted unless refused; doc 10 refused it.)"""
     images = tmp_path / "images"
     images.mkdir()
     (images / "ui_style.png").write_bytes((HOSTILE / "icon_wifi.png").read_bytes())
@@ -149,5 +152,8 @@ def test_png_with_reserved_stem_rejected(tmp_path):
     result = subprocess.run(
         [sys.executable, "-m", "figma2lvgl.main", "-x", str(xml), "-i", str(images),
          "-d", str(tmp_path / "out"), "-y"], cwd=ROOT, capture_output=True, text=True)
-    assert result.returncode == 1
-    assert "image file ui_style.png would replace figma2lvgl's own ui_style.c" in result.stdout + result.stderr
+    assert result.returncode == 0, result.stdout + result.stderr
+    from figma2lvgl.main import STATIC_SRC
+    priv_src = tmp_path / "out" / "ui_src" / "priv_src"
+    assert (priv_src / "ui_style.c").read_bytes() == (STATIC_SRC / "ui_style.c").read_bytes()
+    assert sorted(p.name for p in priv_src.glob("*.c")) == ["ui_style.c"]

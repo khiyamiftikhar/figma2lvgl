@@ -68,15 +68,16 @@ def outcome(code, records, images, ui: Path):
                       if m else ("other", r.getMessage()))
     unused = 0
     for r in records:
-        m = re.match(rf"(\d+) PNGs? in {re.escape(str(images))} (aren't|isn't) used", r.getMessage())
+        # figma2lvgl names the folder resolved (on Windows a temporary
+        # folder's short 8.3 name becomes the long one).
+        m = re.match(rf"(\d+) PNGs? in {re.escape(str(images.resolve()))} (aren't|isn't) used",
+                     r.getMessage())
         if m:
             unused = int(m.group(1))
     converted = [f[:-2] for f in image_files(ui)] if code == 0 else []
     return code, errors, converted, unused
 
 
-@pytest.mark.xfail(strict=True, reason="0.8.0: rule 2 names are reported missing; "
-                   "several candidates aren't an error; errors are printed, not logged")
 @given(case=cases())
 def test_image_step_matches_the_model(case):
     want = expect(case)

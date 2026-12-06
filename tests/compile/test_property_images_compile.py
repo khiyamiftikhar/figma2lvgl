@@ -33,8 +33,6 @@ def toolchain():
     return lvgl
 
 
-@pytest.mark.xfail(strict=True, reason="0.8.0: rule 2 names are reported missing, and "
-                   "unused PNGs with spaces in their names break assets.h")
 @given(case=cases())
 def test_image_step_output_compiles(toolchain, case):
     assume(not expect(case).errors)

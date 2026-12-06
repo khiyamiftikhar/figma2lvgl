@@ -385,6 +385,7 @@ class ParsedNode:
         self.natural_id:   str = id          # member name before fixes/suffixes
         self.asset_name:   str | None = None # IMAGE: symbol and PNG stem (4.4)
         self.component_id: str | None = None # IMAGE: mainComponent id
+        self.asset_from_counter: bool = False # IMAGE: asset named from the counter (doc 14, 3.2)
         self.symbols:      dict = {}         # external symbols (assign_design_symbols)
 
     @property
@@ -640,6 +641,7 @@ def _parse_children(parent_xml, screen_name: str, depth: int, counters,
         result[-1].natural_id   = normalize_id(info.base.lower())  # before any fix
         result[-1].asset_name   = asset
         result[-1].component_id = component_id
+        result[-1].asset_from_counter = wtype == WidgetType.IMAGE and not normalize_id(info.base.lower())
 
     return result
 
