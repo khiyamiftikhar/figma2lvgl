@@ -39,6 +39,24 @@ pip install figma2lvgl
   Nothing is downloaded. For a different LVGL version, pass that version's
   `LVGLImage.py` with `--lvgl-tool`.
 
+### Upgrading from 0.8.x
+
+0.9.0 converts **only the images the design uses** (see
+[Images](#images-and-the-images-folder) below). Generated names don't
+change. Two things to check:
+
+- **A PNG your application declared itself** (`LV_IMG_DECLARE(logo)` for a
+  PNG in the images folder that no layer uses) is no longer converted: add
+  the image to the design, or convert it with LVGL's `LVGLImage.py`
+  (bundled in figma2lvgl's `tools/`).
+- **Image files include `"lvgl.h"`** like the rest of `ui_src/`, so
+  `LV_LVGL_H_INCLUDE_SIMPLE` is no longer needed for them.
+
+Folders that worked with 0.8.0 keep working: a PNG named exactly as its
+image is still found. A PNG named like its Figma layer (`Wi-Fi Icon.png`) is
+now found too, and a folder holding two PNGs for one image is now an error
+naming both.
+
 ### Upgrading from 0.7.x
 
 0.8.0 keeps every generated name and function. Screens look more like
@@ -100,19 +118,18 @@ figma2lvgl -x layout.xml
 | Argument | Description | Default |
 |---|---|---|
 | `-x` / `--xml` | Path to Figma XML file | **Required** |
-| `-i` / `--images` | Folder containing PNG images | Same directory as XML |
+| `-i` / `--images` | Folder with the design's PNG images ([which files](#images-and-the-images-folder)) | Same directory as XML |
 | `-d` / `--dest` | Destination for generated output | Same directory as XML |
 | `-y` / `--yes` | Skip the overwrite prompt | off |
 | `--lvgl-tool PATH` | Use a different `LVGLImage.py` (for example a newer LVGL's) | bundled (LVGL v9.3.0) |
 | `-f` / `--color-format` | PNG pixel encoding: `RGB565`, `RGB888`, `ARGB8888`, `L8` | `RGB565` |
-| `--patch-esp-includes` | **Deprecated** — ESP-IDF include patching is now applied automatically to all generated image files. Flag kept for backward compatibility, has no effect. | — |
+| `--patch-esp-includes` | **Deprecated**: image files include `"lvgl.h"` on every platform. Kept for backward compatibility, has no effect. | — |
 | `-v` / `--verbose` | Enable debug-level logging | off |
 | `--verify-compile` | Syntax-check the generated C with `gcc` against real LVGL headers before replacing the output; a failed check keeps the previous output | off |
 | `--lvgl-include PATH` | Include folder for `--verify-compile`: the LVGL folder with `lvgl.h`, and the one with `lv_conf.h` if separate. Repeat as needed | — |
 
-> Outside ESP-IDF, define `LV_LVGL_H_INCLUDE_SIMPLE` in your build (for example
-> `target_compile_definitions(... PUBLIC LV_LVGL_H_INCLUDE_SIMPLE=1)`), so the
-> converted image files include `"lvgl.h"` like the rest of `ui_src/`.
+Every generated file, image files included, has `#include "lvgl.h"`: put
+LVGL's folder on your include path, as for any LVGL project.
 
 ### Examples
 
@@ -129,7 +146,7 @@ figma2lvgl -x layout.xml --yes -f ARGB8888
 # Check the generated C against your LVGL before replacing the output
 figma2lvgl -x layout.xml --yes --verify-compile --lvgl-include ../lvgl --lvgl-include ./config
 
-# ESP-IDF — no special flags needed, include patching is automatic
+# ESP-IDF: no special flags needed
 figma2lvgl -x layout.xml
 ```
 
@@ -277,19 +294,60 @@ A word `icon` or `image` anywhere in the name, or a component instance that
 contains vector shapes.
 
 ```
-Figma name:   "icon_wifi", "image_logo", "WifiIcon"
+Figma name:   "icon_wifi", "image_logo", "Wi-Fi Icon"
 Maps to:      lv_image_create()
-Asset:        icon_wifi.png in your images folder (named after the layer)
+Image:        icon_wifi, image_logo, wi_fi_icon (the layer's name as an identifier)
+PNG:          icon_wifi.png, or named like the layer ("Wi-Fi Icon.png")
 ```
 
-The PNG is named after the layer, so several layers named `icon_wifi` all
-show `icon_wifi.png`. If they are instances of *different* components,
-figma2lvgl stops with an error naming both; if it can't tell (plain layers),
-it warns.
+Several layers with the same name show the same image. If they are
+instances of *different* components, figma2lvgl stops with an error naming
+both; if it can't tell (plain layers), it warns. Which PNG is used: see
+[Images and the images folder](#images-and-the-images-folder).
 
 The image shows from `init`, as in Figma; `…_hide()` clears it and
 `…_display()` shows it again. A PNG with transparency keeps it (converted to
 `RGB565A8`, 3 bytes a pixel); opaque PNGs are `RGB565` (2 bytes a pixel).
+
+#### Images and the images folder
+
+figma2lvgl converts **only the images the design uses**, each once, from a
+PNG directly in the images folder (`-i`, else the XML's folder). A PNG is an
+image's when its name without `.png` (any case) is:
+
+- the image's name: `wi_fi_icon.png`; or
+- a name that becomes it the way a layer's name does: `Wi-Fi Icon.png`,
+  `WI-FI ICON.PNG`, `wi fi icon.png`. So the PNG Figma exports for a layer,
+  named after it, works as it is.
+
+An image named from its position because its layer's name has no usable
+characters (a layer named `★` gives `image_1`) needs exactly
+`image_1.png`; renaming the layer gives it a stable name.
+
+The C file and symbol are always the image's name (`priv_src/wi_fi_icon.c`,
+`wi_fi_icon`), whatever the PNG is called.
+
+Before writing anything, figma2lvgl checks every image and lists every
+problem; the previous `ui_src/` stays as it was:
+
+```
+ERROR: image 'wi_fi_icon' has no PNG in /work/images
+       used by: home/header/Wi-Fi Icon, settings/Wi-Fi Icon
+       add a PNG named 'wi_fi_icon.png', or named like the layer ('Wi-Fi Icon.png')
+ERROR: image 'icon_heart' matches several PNGs in /work/images: 'Icon Heart.png', 'icon_heart.png'
+       used by: home/icon_heart
+       keep one
+```
+
+Two PNGs for one image are an error even when one of them has the exact
+name, because they may be different pictures.
+
+Everything else in the folder is ignored: it isn't opened, converted or
+checked, so screenshots or unused icons can stay there. The run says how
+many (`INFO: 3 PNGs in … aren't used by the design; ignored`; `-v` lists
+them). Subfolders aren't searched, and Figma's scale suffixes
+(`icon@2x.png`) aren't recognised. A design without images converts
+nothing, and doesn't need `pypng` or `lz4`.
 
 #### Bar
 

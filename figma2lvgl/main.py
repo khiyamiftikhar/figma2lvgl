@@ -226,8 +226,8 @@ def parse_args(argv=None):
         "--patch-esp-includes",
         action="store_true", default=False,
         help=(
-            "[Deprecated] ESP-IDF include patching is now applied automatically "
-            "to all generated image files. This flag is kept for backward "
+            "[Deprecated] Image files include \"lvgl.h\" like every other "
+            "generated file, on every platform. This flag is kept for backward "
             "compatibility and has no effect."
         )
     )
@@ -351,7 +351,7 @@ def main(argv=None):
     if args.patch_esp_includes:
         logger.warning(
             "--patch-esp-includes is deprecated and has no effect. "
-            "ESP-IDF include patching is now applied automatically."
+            "Image files include \"lvgl.h\" on every platform."
         )
 
     # Step 3
