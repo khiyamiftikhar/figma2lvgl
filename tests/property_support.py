@@ -188,16 +188,27 @@ def check_symbol_forms(screen) -> None:
                 for q in range(1, len(path) + 1):
                     all_forms.setdefault(form(key, path, q), []).append(n)
     for n, path in widgets:
-        for key, name in n.symbols.items():
-            if not (key == "get" or isinstance(key, tuple)):
-                continue
+        keys = [k for k in n.symbols if k == "get" or isinstance(k, tuple)]
+        widget_q = set()
+        for key in keys:
+            name = n.symbols[key]
             qs = [q for q in range(1, len(path) + 1) if _strip_suffix(name, form(key, path, q))]
             assert qs, (name, path)
-            q = qs[0]
-            if q > 1:
-                # The shorter form must clash with another widget's name.
-                shorter = form(key, path, q - 1)
-                assert any(o is not n for o in all_forms.get(shorter, [])), (name, shorter)
+            widget_q.add(qs[0])
+        # Doc 10, 4.6: a widget is qualified as a whole (its "qualified
+        # member"), so all its callbacks and its accessor use one form...
+        assert len(widget_q) <= 1, (n.symbols, path)
+        if not widget_q:
+            continue
+        q = widget_q.pop()
+        if q > 1:
+            # ...and a longer one only if, one part shorter, one of its names
+            # clashes with another widget's.
+            assert any(o is not n
+                       for key in keys for o in all_forms.get(form(key, path, q - 1), [])), \
+                ([n.symbols[k] for k in keys], path)
+        for key in keys:
+            name = n.symbols[key]
             if name != form(key, path, q):
                 # A suffix only after qualification is exhausted (the full
                 # path), and only if another widget wants the same name.

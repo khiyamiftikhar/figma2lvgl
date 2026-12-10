@@ -48,3 +48,27 @@ def test_text_layer_named_text_found_by_the_nightly_run():
     run = run_design(page)
     check_invariants(run, page)
     assert [n.id for n in run.screens[0].children] == ["label_text"]
+
+
+def test_qualified_member_found_by_the_nightly_run():
+    """Nightly 2026-12-07: `btn_ok` on the screen and `btn_ok_press` (member
+    `btn_ok`, events clicked and pressed) in the panel `title`. Their
+    `clicked` callbacks clash, so the inner widget is qualified as a whole
+    (doc 10, 4.6): `title_btn_ok` for both its callbacks, though the short
+    `..._on_btn_ok_pressed` is free. The test's invariant used to check
+    each name alone."""
+    import xml.etree.ElementTree as ET
+    page = ET.fromstring(
+        '<page name="Page_1" type="PAGE"><children><Frame name="home" type="FRAME" '
+        'x="0" y="0" width="320" height="480"><children>'
+        '<Rectangle name="btn_ok" type="RECTANGLE" x="0" y="0" width="1" height="1" />'
+        '<Frame name="title" type="FRAME" x="0" y="0" width="160" height="120"><children>'
+        '<Rectangle name="btn_ok_press" type="RECTANGLE" x="0" y="0" width="1" height="1" />'
+        '</children><fills><fill color="#eeeeee" /></fills></Frame>'
+        '</children><fills><fill color="#ffffff" /></fills></Frame></children></page>')
+    run = run_design(page)
+    check_invariants(run, page)
+    inner = run.screens[0].children[1].children[0]
+    assert sorted(inner.symbols.values()) == [
+        "ui_home_on_title_btn_ok_clicked", "ui_home_on_title_btn_ok_pressed",
+        "ui_home_title_btn_ok_set_label"]

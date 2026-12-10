@@ -83,6 +83,32 @@ def cases(draw):
     return Case(layers, files, sub, other)
 
 
+@st.composite
+def valid_cases(draw):
+    """Cases the model accepts, drawn directly (not filtered): every used
+    image has exactly one matching PNG, unused names match nothing."""
+    layers = draw(st.lists(st.sampled_from(LAYER_NAMES), min_size=1, max_size=4))
+    if draw(st.integers(0, 4)) == 0:
+        layers.append(COUNTER_LAYER)
+    by_asset = {}                       # one layer per image (several may share it)
+    for raw in layers:
+        by_asset.setdefault(model_name(raw) or "image_1", raw)
+    assets = set(by_asset)
+    stems = []
+    for asset, raw in by_asset.items():
+        pool = ["image_1"] if raw == COUNTER_LAYER else spellings(raw)
+        stems.append(draw(st.sampled_from(pool)))
+    unused = [u for u in UNUSED_STEMS if u not in assets and model_name(u) not in assets]
+    stems += draw(st.lists(st.sampled_from(unused), max_size=3, unique=True))
+    files, seen = [], set()
+    for stem in stems:
+        name = stem + draw(st.sampled_from([".png", ".png", ".PNG"]))
+        if name.casefold() not in seen:
+            seen.add(name.casefold())
+            files.append(name)
+    return Case(layers, files, [], [])
+
+
 @dataclass
 class Expected:
     errors: list            # [("missing" | "several", asset)], sorted by asset
