@@ -641,14 +641,20 @@ def _qualify(screen: str, widgets: Sequence[WidgetSymbols]) -> dict[object, int]
         for w in widgets:
             for _, name in _short_names(screen, w, q[w.key]):
                 owners.setdefault(name, []).append(w)
-        changed = False
+        # Every widget with a name another widget also gives grows by one
+        # part per round, however many of its names clash (several
+        # callbacks of one button would otherwise add several parts at
+        # once, past the shortest unique form).
+        clashing = {}
         for group in owners.values():
-            if len({id(w) for w in group}) < 2:
-                continue
-            for w in group:
-                if q[w.key] < len(w.path):
-                    q[w.key] += 1
-                    changed = True
+            if len({id(w) for w in group}) >= 2:
+                for w in group:
+                    clashing[id(w)] = w
+        changed = False
+        for w in clashing.values():
+            if q[w.key] < len(w.path):
+                q[w.key] += 1
+                changed = True
         if not changed:
             return q
 
