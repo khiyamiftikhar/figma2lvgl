@@ -72,3 +72,28 @@ def test_qualified_member_found_by_the_nightly_run():
     assert sorted(inner.symbols.values()) == [
         "ui_home_on_title_btn_ok_clicked", "ui_home_on_title_btn_ok_pressed",
         "ui_home_title_btn_ok_set_label"]
+
+
+def test_one_qualifying_step_per_round_found_by_the_nightly_run():
+    """Nightly 2026-12-10: `btn_ok_press` on the screen and in `title` →
+    `title`. Both callbacks (clicked, pressed) clash, and the generator
+    added one path part for each clashing name in the same round: the inner
+    widget jumped to `title_title_btn_ok`, past the shortest unique form.
+    Doc 10, 4.6 grows a widget one part at a time: `title_btn_ok`."""
+    import xml.etree.ElementTree as ET
+    btn = ('<Rectangle name="btn_ok_press" type="RECTANGLE" x="0" y="0" width="1" '
+           'height="1" />')
+    fill = '<fills><fill color="#eeeeee" /></fills>'
+    page = ET.fromstring(
+        '<page name="Page_1" type="PAGE"><children><Frame name="home" type="FRAME" '
+        f'x="0" y="0" width="320" height="480"><children>{btn}'
+        '<Frame name="title" type="FRAME" x="0" y="0" width="160" height="120"><children>'
+        '<Frame name="title" type="FRAME" x="0" y="0" width="80" height="60"><children>'
+        f'{btn}</children>{fill}</Frame></children>{fill}</Frame>'
+        f'</children>{fill}</Frame></children></page>')
+    run = run_design(page)
+    check_invariants(run, page)
+    inner = run.screens[0].children[1].children[0].children[0]
+    assert sorted(inner.symbols.values()) == [
+        "ui_home_on_title_btn_ok_clicked", "ui_home_on_title_btn_ok_pressed",
+        "ui_home_title_title_btn_ok_set_label"]
