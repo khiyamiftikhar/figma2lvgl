@@ -97,3 +97,39 @@ def test_one_qualifying_step_per_round_found_by_the_nightly_run():
     assert sorted(inner.symbols.values()) == [
         "ui_home_on_title_btn_ok_clicked", "ui_home_on_title_btn_ok_pressed",
         "ui_home_title_title_btn_ok_set_label"]
+
+
+def test_one_qualifying_step_when_two_names_clash_with_different_widgets():
+    """N39, the case the review asked for: one button whose two callbacks
+    clash with two different widgets in the same round. Only a button can
+    give two names (one per event; a slider gives one callback, a list or
+    grid one accessor). `btn_ok_lp` (clicked, long_pressed) in title →
+    title clashes on clicked with `btn_ok` on the screen and on both with
+    `btn_ok_lp` in `b`: one part per round, `title_btn_ok`, not
+    `title_title_btn_ok`."""
+    import xml.etree.ElementTree as ET
+
+    def button(name):
+        return (f'<Rectangle name="{name}" type="RECTANGLE" x="0" y="0" width="1" '
+                'height="1" />')
+
+    def panel(name, inner):
+        return (f'<Frame name="{name}" type="FRAME" x="0" y="0" width="80" height="60">'
+                f'<children>{inner}</children><fills><fill color="#eeeeee" /></fills></Frame>')
+
+    page = ET.fromstring(
+        '<page name="Page_1" type="PAGE"><children><Frame name="home" type="FRAME" '
+        'x="0" y="0" width="320" height="480"><children>'
+        + button("btn_ok") + panel("b", button("btn_ok_lp"))
+        + panel("title", panel("title", button("btn_ok_lp")))
+        + '</children><fills><fill color="#ffffff" /></fills></Frame></children></page>')
+    run = run_design(page)
+    check_invariants(run, page)
+    top, b, title = run.screens[0].children
+    inner = title.children[0].children[0]
+    callbacks = lambda n: sorted(v for k, v in n.symbols.items() if isinstance(k, tuple))  # noqa: E731
+    assert callbacks(top) == ["ui_home_on_btn_ok_clicked"]
+    assert callbacks(b.children[0]) == ["ui_home_on_b_btn_ok_clicked",
+                                        "ui_home_on_b_btn_ok_long_pressed"]
+    assert callbacks(inner) == ["ui_home_on_title_btn_ok_clicked",
+                                "ui_home_on_title_btn_ok_long_pressed"]

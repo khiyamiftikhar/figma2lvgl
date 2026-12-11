@@ -1,5 +1,23 @@
 # Changelog
 
+## [Unreleased]
+
+For v0.10.0 (design repo, `docs/planning/proposals/2026-12_N39_callback_qualification.md`).
+
+### Breaking
+- **Callback names qualified one path part at a time (N39).** Since 0.5.0,
+  a button whose callbacks clashed with other widgets' (two or more
+  events, such as `_press` or `_lp`) got one parent name added for each
+  clashing callback in the same step, past the shortest unique name (doc
+  10, 4.6). A button changes when, in at least one step, two or more of its
+  callback names clash and its path has enough parents for more than one
+  to be added. All its callbacks change together; its setter, and every
+  other widget, don't. For example, `btn_ok_press` inside `title` →
+  `title`, next to a `btn_ok_press` on the screen:
+  `ui_home_on_title_title_btn_ok_clicked` → `ui_home_on_title_btn_ok_clicked`
+  (and `_pressed`). A project that defined the old names gets a link error
+  naming the new ones. Found by the nightly property test.
+
 ## [0.9.0] - 2026-12-06
 
 The image step converts only the images the design uses, finds each PNG
