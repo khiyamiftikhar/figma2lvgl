@@ -92,7 +92,6 @@ def expected_warnings(want, cb, stubs):
         + [no_longer_called(SCREEN, n, files(fs)) for n, fs in want.stale.items()])
 
 
-@pytest.mark.xfail(strict=True, reason="0.9.0: figma2lvgl.core.callbacks doesn't exist")
 @given(case=cases())
 def test_callback_step_matches_the_model(case):
     import figma2lvgl.core.callbacks as callbacks

@@ -21,6 +21,7 @@ from figma2lvgl.core.utils.utils import write_file
 from figma2lvgl.core.config_writer import write_ui_config
 from figma2lvgl.core import output
 from figma2lvgl.core import images
+from figma2lvgl.core import callbacks
 from figma2lvgl.tools.image_converter import convert_images
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
@@ -232,6 +233,15 @@ def parse_args(argv=None):
         )
     )
     parser.add_argument(
+        "--callbacks",
+        metavar="DIR", default=None,
+        help=(
+            "Folder with your callback definitions, for example main/.\n"
+            "Callbacks not defined there get a stub file\n"
+            "DIR/ui_<screen>_callbacks.c, created once and never changed."
+        )
+    )
+    parser.add_argument(
         "-v", "--verbose",
         action="store_true", default=False,
         help="Enable debug-level logging."
@@ -339,6 +349,18 @@ def main(argv=None):
     dest_dir = Path(args.dest).resolve() if args.dest else xml_path.parent
     ui_src = dest_dir / output.UI_SRC
 
+    callbacks_dir = None
+    if args.callbacks is not None:                       # doc 15, 3.2
+        callbacks_dir = Path(args.callbacks).resolve()
+        if not callbacks_dir.is_dir():
+            logger.error("Callbacks folder not found: %s", args.callbacks)
+            sys.exit(1)
+        for managed in output.MANAGED:
+            if callbacks_dir.is_relative_to((ui_src / managed).resolve()):
+                logger.error("--callbacks %s is inside %s, which is replaced on every run.",
+                             args.callbacks, ui_src / managed)
+                sys.exit(1)
+
     lvgl_includes = [p.resolve() for p in args.lvgl_include]
     if args.verify_compile:
         problem = check_compile_setup(lvgl_includes)
@@ -417,6 +439,10 @@ def main(argv=None):
             if not confirm_overwrite(ui_src, auto_yes=args.yes):   # step 9
                 sys.exit(0)
 
+            # The previous headers, for the report without --callbacks.
+            previous = (callbacks.previous_callbacks(screens, ui_src)
+                        if callbacks_dir is None else None)
+
             def build(t):                                       # step 10
                 build_output(t, screens, found, lvgl_tool, args.color_format)
 
@@ -432,6 +458,12 @@ def main(argv=None):
         if ui_src.exists():
             logger.error("The previous output in %s is unchanged.", ui_src)
         sys.exit(1)
+
+    # Step 13b: callbacks (doc 15): stub files and the report, never the exit code.
+    if callbacks_dir is not None:
+        callbacks.report_with_folder(screens, callbacks_dir, args.callbacks)
+    else:
+        callbacks.report_without_folder(screens, previous)
 
     # Step 14
     src_dir, include_dir = ui_src / "src", ui_src / "include"

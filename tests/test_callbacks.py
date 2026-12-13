@@ -1,9 +1,8 @@
 """Callback stub files and the callback report (design doc 15 rev 4).
 
-Tests first (v0.10.0 PR 1). Every test marked ON_0_9 fails on 0.9.0 at the
-check its reason names; PR 2 makes them pass and removes the marks. Link
-and compile tests are in tests/runtime/test_callbacks_link.py, the property
-test in tests/test_property_callbacks.py.
+Written first (v0.10.0 PR 1), passing since PR 2. Link and compile tests
+are in tests/runtime/test_callbacks_link.py, the property test in
+tests/test_property_callbacks.py.
 
 The design used here (`home`): a button `btn_ok` (clicked), a button
 `btn_go_press` (member `btn_go`: clicked, pressed) and a slider
@@ -31,13 +30,7 @@ from tests.callback_support import (
 from tests.image_support import snapshot
 
 
-def on_0_9(reason):
-    """Fails on 0.9.0 at the named check (v0.10.0 PR 1's list)."""
-    return pytest.mark.xfail(strict=True, reason=f"0.9.0: {reason}")
 
-
-NO_OPTION = "--callbacks doesn't exist (argparse exits with status 2)"
-NO_REPORT = "no callback report"
 
 OK = "ui_home_on_btn_ok_clicked"
 GO = "ui_home_on_btn_go_clicked"
@@ -109,6 +102,9 @@ NON_STATIC = {
     "inside_if_0": f"#if 0\nvoid {OK}(lv_event_t *e) {{ (void)e; }}\n#endif\n",
     "names_only": f"void {OK}(void) {{ }}\n",
     "earlier_static_declaration": f"static int counter;\nvoid {OK}(lv_event_t *e) {{ (void)e; }}\n",
+    # Section 6: ")" ends the examined words, so this `static` isn't seen.
+    "static_before_paren_attribute": f"static __attribute__((used)) void {OK}(lv_event_t *e) "
+                                     "{ (void)e; }\n",
     "earlier_static_function": (f"static void helper(void) {{ }}\n"
                                 f"void {OK}(lv_event_t *e) {{ helper(); }}\n"),
 }
@@ -131,7 +127,6 @@ NOT_FOUND = {
 }
 
 
-@on_0_9(NO_OPTION)
 @pytest.mark.parametrize("form", sorted(NON_STATIC))
 def test_scanner_non_static_finding(work, caplog, form):
     xml, dest, cb = work
@@ -144,7 +139,6 @@ def test_scanner_non_static_finding(work, caplog, form):
     assert summary("home", 4, cb, in_source=1, in_stub=3, created=True) in infos(caplog)
 
 
-@on_0_9(NO_OPTION)
 @pytest.mark.parametrize("form", sorted(STATIC))
 def test_scanner_static_finding(work, caplog, form):
     xml, dest, cb = work
@@ -158,7 +152,6 @@ def test_scanner_static_finding(work, caplog, form):
     assert summary("home", 4, cb, in_stub=4, created=True) in infos(caplog)
 
 
-@on_0_9(NO_OPTION)
 def test_static_only_reported_when_the_stub_file_exists(work, caplog):
     xml, dest, cb = work
     design(xml)
@@ -171,7 +164,6 @@ def test_static_only_reported_when_the_stub_file_exists(work, caplog):
     assert summary("home", 4, cb, in_stub=3, static=1) in infos(caplog)
 
 
-@on_0_9(NO_OPTION)
 @pytest.mark.parametrize("form", sorted(NOT_FOUND))
 def test_scanner_not_a_finding(work, caplog, form):
     xml, dest, cb = work
@@ -183,7 +175,6 @@ def test_scanner_not_a_finding(work, caplog, form):
         "home", [STUBS[n] for n in ALL])
 
 
-@on_0_9(NO_OPTION)
 @pytest.mark.parametrize("where", ["sub/main.c", "main.h", "main.txt", "main.c.bak"])
 def test_scanner_reads_only_c_files_directly_in_the_folder(work, where):
     xml, dest, cb = work
@@ -195,7 +186,6 @@ def test_scanner_reads_only_c_files_directly_in_the_folder(work, where):
     assert OK in stub_path(cb).read_text(encoding="utf-8")
 
 
-@on_0_9(NO_OPTION)
 @pytest.mark.parametrize("ext", [".c", ".cc", ".cpp"])
 def test_scanner_reads_c_and_cpp(work, ext):
     xml, dest, cb = work
@@ -207,7 +197,6 @@ def test_scanner_reads_c_and_cpp(work, ext):
 
 # ── 3.4 Creation ─────────────────────────────────────────────────────────────
 
-@on_0_9(NO_OPTION)
 def test_first_run_creates_one_file_per_screen_with_callbacks(work, caplog):
     xml, dest, cb = work
     design(xml)
@@ -220,7 +209,6 @@ def test_first_run_creates_one_file_per_screen_with_callbacks(work, caplog):
     assert summary("about", 0, cb) in infos(caplog)
 
 
-@on_0_9(NO_OPTION)
 def test_only_callbacks_not_found_are_stubbed(work):
     xml, dest, cb = work
     design(xml)
@@ -229,7 +217,6 @@ def test_only_callbacks_not_found_are_stubbed(work):
     assert stub_path(cb).read_text(encoding="utf-8") == stub_file("home", [STUBS[GO], STUBS[GO_P]])
 
 
-@on_0_9(NO_OPTION)
 def test_no_file_when_every_callback_is_found(work, caplog):
     xml, dest, cb = work
     design(xml)
@@ -250,7 +237,6 @@ CHANGES = {
 }
 
 
-@on_0_9(NO_OPTION)
 @pytest.mark.parametrize("change", sorted(CHANGES))
 @pytest.mark.parametrize("user_edit", ["untouched", "edited", "emptied", "read_only"])
 def test_existing_stub_file_is_never_modified(work, change, user_edit):
@@ -271,7 +257,6 @@ def test_existing_stub_file_is_never_modified(work, change, user_edit):
     assert path.read_bytes() == before
 
 
-@on_0_9(NO_OPTION)
 def test_a_callback_deleted_from_the_stub_file_is_not_found(work, caplog):
     xml, dest, cb = work
     design(xml)
@@ -287,7 +272,6 @@ def test_a_callback_deleted_from_the_stub_file_is_not_found(work, caplog):
     assert summary("home", 4, cb, in_stub=3, missing=1) in infos(caplog)
 
 
-@on_0_9(NO_OPTION)
 def test_an_emptied_stub_file_isnt_refilled(work, caplog):
     xml, dest, cb = work
     design(xml)
@@ -302,13 +286,24 @@ def test_an_emptied_stub_file_isnt_refilled(work, caplog):
     assert summary("home", 4, cb, missing=4) in infos(caplog)
 
 
-@on_0_9(NO_OPTION)
 def test_missing_callbacks_folder_is_an_error_before_writing(work):
     xml, dest, cb = work
     design(xml)
     assert generate(xml, dest) == 0
     before = snapshot(dest / "ui_src")
     assert generate(xml, dest, cb / "nope") == 1
+    assert snapshot(dest / "ui_src") == before
+
+
+@pytest.mark.parametrize("managed", ["src", "include", "priv_src", "priv_include"])
+def test_callbacks_folder_inside_generated_folders_is_an_error(work, managed):
+    """3.2: those folders are replaced on every run."""
+    xml, dest, _cb = work
+    design(xml)
+    assert generate(xml, dest) == 0
+    inside = dest / "ui_src" / managed
+    before = snapshot(dest / "ui_src")
+    assert generate(xml, dest, inside) == 1
     assert snapshot(dest / "ui_src") == before
 
 
@@ -322,7 +317,6 @@ def _fail_with(monkeypatch, exc):
     monkeypatch.setattr(callbacks, "_create_exclusive", fail)
 
 
-@on_0_9("figma2lvgl.core.callbacks doesn't exist")
 def test_creation_failure_reports_every_callback_not_found(work, caplog, monkeypatch):
     xml, dest, cb = work
     design(xml)
@@ -349,7 +343,6 @@ def test_creation_failure_reports_every_callback_not_found(work, caplog, monkeyp
     assert summary("home", 4, cb, in_source=1, in_stub=3, created=True) in infos(caplog)
 
 
-@on_0_9("figma2lvgl.core.callbacks doesn't exist")
 def test_creation_failure_reports_static_only_callbacks(work, caplog, monkeypatch):
     xml, dest, cb = work
     design(xml)
@@ -365,7 +358,6 @@ def test_creation_failure_reports_static_only_callbacks(work, caplog, monkeypatc
     assert summary("home", 4, cb, in_source=3, static=1) in infos(caplog)
 
 
-@on_0_9("figma2lvgl.core.callbacks doesn't exist")
 def test_a_file_appearing_meanwhile_isnt_replaced(work, caplog, monkeypatch):
     import figma2lvgl.core.callbacks as callbacks
     xml, dest, cb = work
@@ -385,7 +377,6 @@ def test_a_file_appearing_meanwhile_isnt_replaced(work, caplog, monkeypatch):
 
 # ── 3.5 The report with --callbacks ──────────────────────────────────────────
 
-@on_0_9("figma2lvgl.core.callbacks doesn't exist")
 def test_summaries_of_the_contract(work, caplog, monkeypatch):
     """3.5's examples: created now; creation failing; second run; B deleted."""
     xml, dest, cb = work
@@ -414,7 +405,6 @@ def test_summaries_of_the_contract(work, caplog, monkeypatch):
     assert not_found("home", GO, cb, STUBS[GO]) in warnings(caplog)
 
 
-@on_0_9(NO_OPTION)
 def test_second_run_summary_drops_created_now(work, caplog):
     xml, dest, cb = work
     design(xml)
@@ -427,7 +417,6 @@ def test_second_run_summary_drops_created_now(work, caplog):
     assert not [m for m in warnings(caplog) if m.startswith("home:")]
 
 
-@on_0_9(NO_OPTION)
 def test_found_in_two_files(work, caplog):
     xml, dest, cb = work
     design(xml)
@@ -441,7 +430,6 @@ def test_found_in_two_files(work, caplog):
     assert summary("home", 4, cb, in_source=1, in_stub=3) in infos(caplog)
 
 
-@on_0_9(NO_OPTION)
 def test_twice_in_one_file_is_left_to_the_compiler(work, caplog):
     xml, dest, cb = work
     design(xml)
@@ -451,7 +439,6 @@ def test_twice_in_one_file_is_left_to_the_compiler(work, caplog):
     assert not [m for m in warnings(caplog) if "is found in" in m]
 
 
-@on_0_9(NO_OPTION)
 def test_rename_shows_as_not_found_and_no_longer_called(work, caplog):
     xml, dest, cb = work
     design(xml)
@@ -466,7 +453,6 @@ def test_rename_shows_as_not_found_and_no_longer_called(work, caplog):
     assert no_longer_called("home", OK, [f"{shown(cb)}ui_home_callbacks.c"]) in warnings(caplog)
 
 
-@on_0_9(NO_OPTION)
 def test_n39_rename_in_the_report(work, caplog):
     """N39's compatibility example: the definition written for the old name
     (0.5.0-0.9.0) shows as no longer called, the new name as not found."""
@@ -490,7 +476,6 @@ def test_n39_rename_in_the_report(work, caplog):
         assert not_found("home", new, cb, stub(new, "title_btn_ok", "btn_ok_press", event)) in w
 
 
-@on_0_9(NO_OPTION)
 def test_file_without_the_screen_header(work, caplog):
     xml, dest, cb = work
     design(xml)
@@ -503,7 +488,6 @@ def test_file_without_the_screen_header(work, caplog):
     assert not [m for m in w if "with_header.c" in m or "ui_home_callbacks.c has" in m]
 
 
-@on_0_9(NO_OPTION)
 def test_names_only_without_the_header(work, caplog):
     """A wrong signature is a finding (names only); without the header the
     include warning is all there is (with it, the compiler rejects it: see
@@ -517,7 +501,6 @@ def test_names_only_without_the_header(work, caplog):
     assert OK not in stub_path(cb).read_text(encoding="utf-8")
 
 
-@on_0_9(NO_OPTION)
 def test_stub_file_of_a_screen_not_in_the_design(work, caplog):
     xml, dest, cb = work
     design(xml)
@@ -530,7 +513,6 @@ def test_stub_file_of_a_screen_not_in_the_design(work, caplog):
 
 # ── 3.5 The report without --callbacks ───────────────────────────────────────
 
-@on_0_9(NO_REPORT)
 def test_report_without_callbacks_folder(work, caplog):
     xml, dest, _cb = work
     design(xml)
@@ -556,7 +538,6 @@ def test_report_without_callbacks_folder(work, caplog):
 
 # ── Exit code ────────────────────────────────────────────────────────────────
 
-@on_0_9(NO_OPTION)
 def test_warnings_never_change_the_exit_code(work, caplog):
     xml, dest, cb = work
     design(xml)

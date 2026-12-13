@@ -140,7 +140,6 @@ def collect_setters_and_callbacks(screen: ParsedScreen) -> dict:
     Returns dict with keys: setters, callbacks, prototypes, cb_declarations.
     Also returns bar_anim_needed flag.
     """
-    from figma2lvgl.core.figma_parser import button_events
     sv             = f"s_{screen.snake}"
     setters        = []
     callbacks      = []
@@ -178,16 +177,13 @@ def collect_setters_and_callbacks(screen: ParsedScreen) -> dict:
             body, proto = _emit_button_setter(sym["set_label"], path)
             setters.append(body)
             prototypes.append(proto)
-            for _lv, event in button_events(node):
-                cb_declarations.append(f"void {sym[('cb', event)]}(lv_event_t *e);")
 
         elif wt == WidgetType.SLIDER:
             body, proto = _emit_slider_setter(sym["set_value"], path)
             setters.append(body)
             prototypes.append(proto)
-            cb_body, cb_decl = _emit_callback(sym[("cb", None)], wt)
+            cb_body, _cb_decl = _emit_callback(sym[("cb", None)], wt)
             callbacks.append(cb_body)
-            cb_declarations.append(cb_decl)
 
         elif wt == WidgetType.DYNAMIC:
             body, proto = _emit_dynamic_accessor(sym["get"], path)
@@ -197,6 +193,10 @@ def collect_setters_and_callbacks(screen: ParsedScreen) -> dict:
         # Recurse into PANEL children
         for child in node.children:
             queue.append((child, f"{path}.{child.id}"))
+
+    # One order for the header and the stub files (doc 15, 3.1, 3.4).
+    from figma2lvgl.core.callbacks import declaration, screen_callbacks
+    cb_declarations = [declaration(cb) for cb in screen_callbacks(screen)]
 
     return {
         "setters":          "\n\n".join(setters),
