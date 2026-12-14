@@ -124,6 +124,7 @@ figma2lvgl -x layout.xml
 | `--lvgl-tool PATH` | Use a different `LVGLImage.py` (for example a newer LVGL's) | bundled (LVGL v9.3.0) |
 | `-f` / `--color-format` | PNG pixel encoding: `RGB565`, `RGB888`, `ARGB8888`, `L8` | `RGB565` |
 | `--patch-esp-includes` | **Deprecated**: image files include `"lvgl.h"` on every platform. Kept for backward compatibility, has no effect. | — |
+| `--callbacks DIR` | Folder with your callback definitions (for example `main/`). Callbacks not defined there get a stub file `DIR/ui_<screen>_callbacks.c`, created once and never changed | — |
 | `-v` / `--verbose` | Enable debug-level logging | off |
 | `--verify-compile` | Syntax-check the generated C with `gcc` against real LVGL headers before replacing the output; a failed check keeps the previous output | off |
 | `--lvgl-include PATH` | Include folder for `--verify-compile`: the LVGL folder with `lvgl.h`, and the one with `lv_conf.h` if separate. Repeat as needed | — |

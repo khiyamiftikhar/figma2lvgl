@@ -3,7 +3,9 @@
 - The created stub file compiles with the generated header as C and C++,
   and the generated screens link with it against LVGL: nothing missing, no
   duplicate.
-- A callback found only as static in main.c, plus the created stub: links.
+- A callback found only as static in main.c (which doesn't include the
+  header), plus the created stub: links. With the header included, the
+  static definition is itself a compile error.
 - A callback pasted into main.c while still in the stub file: the link
   fails (the report's "found in two files" warning is right).
 - Names only (3.3): a definition with the wrong signature in a file that
@@ -11,8 +13,8 @@
 - C++ (3.3): a .cpp definition after including the header links; one
   without the header, outside extern "C", fails to link.
 
-The last two check the compiler and linker behaviour doc 15 relies on and
-pass on 0.9.0; the others need --callbacks (marked).
+The last ones check the compiler and linker behaviour doc 15 relies on;
+they passed on 0.9.0 too.
 """
 
 import subprocess
@@ -29,9 +31,6 @@ INCLUDE = '#include "ui_home.h"\n'
 MAIN = ('#include "lvgl.h"\n#include "ui_home.h"\n'
         "int main(void) { lv_init(); ui_home_init(); ui_home_load(); return 0; }\n")
 
-
-def on_0_9(reason):
-    return pytest.mark.xfail(strict=True, reason=f"0.9.0: {reason}")
 
 
 @pytest.fixture
@@ -72,7 +71,6 @@ def _with_definitions_of_all_but_ok(cb):
                                  encoding="utf-8")
 
 
-@on_0_9("--callbacks doesn't exist")
 @pytest.mark.parametrize("lang", ["c", "cpp"])
 def test_created_stub_file_links(project, lang):
     xml, dest, cb, link = project
@@ -86,23 +84,33 @@ def test_created_stub_file_links(project, lang):
     assert r.returncode == 0, r.stderr[-3000:]
 
 
-@on_0_9("--callbacks doesn't exist")
 def test_static_in_main_plus_stub_links(project):
+    """main.c doesn't include ui_home.h: with it, the static definition is
+    itself a compile error (static declaration follows non-static), see
+    test_static_with_the_header_is_rejected."""
     xml, dest, cb, link = project
-    (cb / "main.c").write_text(INCLUDE + "static " + DEF.format(OK), encoding="utf-8")
+    (cb / "main.c").write_text('#include "lvgl.h"\n' + "static " + DEF.format(OK),
+                               encoding="utf-8")
     assert generate(xml, dest, cb) == 0
     assert OK in (cb / "ui_home_callbacks.c").read_text(encoding="utf-8")
     r = link([cb / "main.c", cb / "ui_home_callbacks.c"])
     assert r.returncode == 0, r.stderr[-3000:]
 
 
-@on_0_9("--callbacks doesn't exist")
 def test_pasted_twice_fails_to_link(project):
     xml, dest, cb, link = project
     assert generate(xml, dest, cb) == 0
     (cb / "main.c").write_text(INCLUDE + DEF.format(OK), encoding="utf-8")
     r = link([cb / "main.c", cb / "ui_home_callbacks.c"])
     assert r.returncode != 0 and "multiple definition" in r.stderr
+
+
+def test_static_with_the_header_is_rejected(project):
+    xml, dest, cb, link = project
+    assert generate(xml, dest) == 0
+    (cb / "main.c").write_text(INCLUDE + "static " + DEF.format(OK), encoding="utf-8")
+    r = link([cb / "main.c"])
+    assert r.returncode != 0 and "static declaration" in r.stderr
 
 
 def test_wrong_signature_with_the_header_is_rejected(project):

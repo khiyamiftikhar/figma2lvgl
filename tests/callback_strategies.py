@@ -43,6 +43,8 @@ NON_STATIC = {      # found, non-static
     "if_0": "#if 0\nvoid {n}(lv_event_t *e) {{ (void)e; }}\n#endif\n",
     "names_only": "void {n}(void) {{ }}\n",
     "after_static_declaration": "static int x_{n};\nvoid {n}(lv_event_t *e) {{ (void)e; }}\n",
+    "static_before_paren_attribute":
+        "static __attribute__((used)) void {n}(lv_event_t *e) {{ (void)e; }}\n",
     "after_brace": "static void h_{n}(void) {{ }}\nvoid {n}(lv_event_t *e) {{ h_{n}(); }}\n",
 }
 STATIC = {          # found only as static
