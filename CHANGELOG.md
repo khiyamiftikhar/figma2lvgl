@@ -2,7 +2,28 @@
 
 ## [Unreleased]
 
-For v0.10.0 (design repo, `docs/planning/proposals/2026-12_N39_callback_qualification.md`).
+## [0.10.0] - 2026-12-14
+
+Stub files for callbacks you haven't written, and a callback report on
+every run (design repo, `docs/design/15_callback_contract.md`, rev 5);
+callback names qualified one part at a time (N39,
+`docs/planning/proposals/2026-12_N39_callback_qualification.md`).
+
+### Added
+- **`--callbacks DIR`** (optional). figma2lvgl reads the `.c`, `.cc` and
+  `.cpp` files directly in `DIR` and, for each screen with callbacks it
+  doesn't find there, creates `DIR/ui_<screen>_callbacks.c` with an empty
+  body for each. The file is created once and never changed: callbacks
+  the design adds later are reported with a stub to paste. No file when
+  every callback is found. figma2lvgl doesn't add the file to your build.
+  `DIR` must exist and must not be inside `ui_src/`'s generated folders.
+- **Callback report on every run.** One line per screen (with
+  `--callbacks`: `home: 4 callbacks: 3 found in main/, 1 in
+  ui_home_callbacks.c (created now)`; without: `home: 4 callbacks,
+  unchanged` or `…, 1 new, 1 no longer generated`), plus warnings for a
+  callback not found, found only as `static`, defined in two files, no
+  longer called, or in a file that doesn't include the screen's header.
+  The report never changes the exit code.
 
 ### Breaking
 - **Callback names qualified one path part at a time (N39).** Since 0.5.0,

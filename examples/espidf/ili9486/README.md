@@ -50,6 +50,27 @@ regenerated `ui_src/` builds without editing it. Set the
 `FIGMA2LVGL_UI_SRC` environment variable to build against generated output
 in another folder (CI does this).
 
+## Callbacks for new buttons
+
+`main/main.c` defines the design's two callbacks. After you add a button in
+Figma, add `--callbacks` to the generate command of [Build](#build) to get
+stubs for its callbacks:
+
+```
+python -m figma2lvgl.main -x examples/espidf/ili9486/design/ili9486.xml -i examples/espidf/ili9486/design -d examples/espidf/ili9486 -y --callbacks examples/espidf/ili9486/main
+```
+
+```
+INFO: home: 3 callbacks: 2 found in examples/espidf/ili9486/main/, 1 in ui_home_callbacks.c (created now)
+```
+
+figma2lvgl creates `main/ui_home_callbacks.c` once, with an empty body for
+each callback it didn't find in `main/`, and never changes it afterwards.
+Add it to `SRCS` in `main/CMakeLists.txt` (`SRCS main.c ui_home_callbacks.c
+${UI_SRCS}`). When every callback is defined in `main/`, as now, no file is
+created and the run prints `home: 2 callbacks: 2 found in examples/espidf/ili9486/main/`. See
+[Event Callbacks](../../../README.md#-event-callbacks) in the main README.
+
 ## Known issues
 
 Touch isn't calibrated. The XPT2046 component turns raw readings into screen

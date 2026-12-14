@@ -18,7 +18,7 @@ A **code-generation tool** that converts **Figma UI layouts** into
 - 📦 Generates self-contained `ui_src/` folder
 - 🧩 Buttons, sliders, bars, images, labels, panels, dynamic containers
 - 🎯 Zero dynamic layout parsing at runtime
-- 🔁 Named event callbacks — implement `ui_home_on_btn_ok_clicked()` and it just works
+- 🔁 Named event callbacks — implement `ui_home_on_btn_ok_clicked()` and it just works; `--callbacks` writes stubs for the ones you haven't
 
 ---
 
@@ -38,6 +38,23 @@ pip install figma2lvgl
   which ships inside the package (MIT licence, provenance in its header).
   Nothing is downloaded. For a different LVGL version, pass that version's
   `LVGLImage.py` with `--lvgl-tool`.
+
+### Upgrading from 0.9.x
+
+0.10.0 adds `--callbacks DIR` (see [Event Callbacks](#-event-callbacks)):
+optional, nothing changes unless you pass it. One generated name can change:
+
+- **Callbacks of a button deep in a design (N39).** When two buttons with
+  two or more events (`_press`, `_lp`, …) have the same name on a screen,
+  the inner one's callbacks get parent names added until they're unique.
+  Since 0.5.0 this sometimes added more parents than needed; it now adds
+  one per step, as designed. Example: `btn_ok_press` inside `title` →
+  `title`, next to a `btn_ok_press` on the screen:
+  `ui_home_on_title_title_btn_ok_clicked` → `ui_home_on_title_btn_ok_clicked`
+  (and `_pressed`). If it affects you, the build fails to link, naming the
+  new callback; every run now also prints `home: new callback …` and, with
+  `--callbacks`, which of your definitions is no longer called. Rename
+  your function. Setters and other widgets don't change.
 
 ### Upgrading from 0.8.x
 
@@ -149,6 +166,9 @@ figma2lvgl -x layout.xml --yes --verify-compile --lvgl-include ../lvgl --lvgl-in
 
 # ESP-IDF: no special flags needed
 figma2lvgl -x layout.xml
+
+# Stubs for callbacks not yet defined in main/ (created once, never changed)
+figma2lvgl -x layout.xml --yes --callbacks main/
 ```
 
 ---
@@ -583,35 +603,98 @@ Enable only what your design uses in `lv_conf.h`:
 Every button and slider gets named event callback functions declared in its `.h`:
 
 ```c
-// Declared in ui_home.h — you must implement these
+// Declared in ui_home.h: you define these
 void ui_home_on_btn_ok_clicked(lv_event_t *e);
 void ui_home_on_btn_ok_long_pressed(lv_event_t *e);   // only if btn_ok_lp in Figma
                                                       // (then clicked is a short tap only)
 void ui_home_on_brightness_slider(lv_event_t *e);
 ```
 
-The generated `_init()` registers them with `lv_obj_add_event_cb()` automatically.
-**You just implement the functions — no registration needed.**
+The generated `_init()` registers them with `lv_obj_add_event_cb()`.
+**You just define the functions; no registration needed.**
 
 ```c
+#include "ui_home.h"
+
 void ui_home_on_btn_ok_clicked(lv_event_t *e)
 {
-    lv_obj_t *btn = lv_event_get_target(e);
+    (void)e;
     ui_home_welcome_set_text("Button clicked!");
 }
 ```
 
-> **Linker error if not implemented.** If a callback is declared but you
-> haven't defined it, the linker will report an undefined reference. This
-> is intentional — it makes missing handlers explicit rather than silently
-> doing nothing. Implement a no-op body if you don't need the callback yet:
-> ```c
-> void ui_home_on_btn_ok_clicked(lv_event_t *e) { (void)e; }
-> ```
+A declared callback you haven't defined is a **link error** (undefined
+reference), on every compiler including MSVC: callbacks are plain `extern`
+declarations, no weak symbols. Include the screen's header in the file with
+your callbacks, so the compiler checks their signatures.
 
-> **MSVC / Visual Studio:** `__attribute__((weak))` is not supported on MSVC.
-> figma2lvgl does not use weak linking — callbacks are plain `extern` declarations,
-> so the same linker-error model applies on all compilers including MSVC.
+### Stub files: `--callbacks DIR`
+
+Point `--callbacks` at the folder holding your callbacks (for ESP-IDF,
+usually `main/`):
+
+```bash
+figma2lvgl -x layout.xml --yes --callbacks main/
+```
+
+figma2lvgl reads the `.c`, `.cc` and `.cpp` files directly in that folder.
+For each screen with callbacks it can't find there, it creates
+`main/ui_<screen>_callbacks.c` with an empty body for each:
+
+```c
+/* Callbacks of the screen "home", created by figma2lvgl 0.10.0.
+ * figma2lvgl never changes this file: edit it freely. Callbacks the design
+ * adds later are reported on each run, with a stub to paste here. */
+#include "ui_home.h"
+
+/* btn_test (Figma layer "btn_test_lp"): long pressed */
+void ui_home_on_btn_test_long_pressed(lv_event_t *e)
+{
+    (void)e;
+}
+```
+
+- **Created once, never changed.** It's your file: fill in the bodies, move
+  functions out, delete it. A button added later doesn't touch it; the run
+  prints the new callback with a stub to paste where you like.
+- **No file when everything is found.** Callbacks you already define stay
+  where they are; a stub is never written for one figma2lvgl finds.
+- **Add it to your build.** figma2lvgl doesn't edit your build files. ESP-IDF:
+  `SRCS main.c ui_home_callbacks.c ${UI_SRCS}` in `main/CMakeLists.txt`.
+  CMake: add it to `add_executable` or `target_sources`.
+
+### The callback report
+
+Every run prints one line per screen, then warnings for what will fail to
+link or misleads. With `--callbacks main/`:
+
+```
+INFO: home: 2 callbacks: 1 found in main/, 1 in ui_home_callbacks.c (created now)
+```
+
+| Warning | Means |
+|---|---|
+| `no definition found in main/` | Not defined and no stub file to put it in (the file exists already, or couldn't be created): paste the stub printed with it |
+| `found only as static (…)` | A `static` function can't be called by the generated code: remove `static`. (In a file that includes the screen's header, the compiler already rejects it) |
+| `is found in main/a.c and main/ui_home_callbacks.c` | Two definitions: delete one, or the link fails |
+| `is no longer called by the generated code` | The design no longer has that widget or event (or renamed it): your function is unused |
+| `… without including ui_home.h` | The compiler can't check that file's signatures |
+
+Without `--callbacks`, the line compares with the previous run's header:
+`home: 4 callbacks, unchanged`, or `…, 1 new, 1 no longer generated`, with a
+warning naming each new callback. The report never changes the exit code.
+
+**What the scan sees.** It matches the text `void ui_… ( … ) {`, after
+removing comments, strings and `#` lines. It doesn't compile anything, so:
+
+- a definition inside `#if 0`, or with the wrong parameters, still counts as
+  found (the compiler reports the parameters when you include the header);
+- a definition made by a macro isn't found;
+- `static __attribute__((x)) void …` isn't seen as static (the linker then
+  reports the callback as undefined);
+- callbacks defined outside the folder (another folder, a subfolder, a
+  library) aren't seen: a stub would then be a second definition, which the
+  linker names. Point `--callbacks` at the folder that holds them.
 
 ---
 
