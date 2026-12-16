@@ -55,6 +55,12 @@
           </fills>
           <constraints horizontal="MIN" vertical="MIN" />
         </Rectangle>
+        <Rectangle id="21:30" name="level_slider" maskType="ALPHA" x="42" y="160" width="241" height="16" type="RECTANGLE">
+          <fills>
+            <fill blendMode="NORMAL" color="#3c8cff" />
+          </fills>
+          <constraints horizontal="MIN" vertical="MIN" />
+        </Rectangle>
         <Wifi_off id="36:5" name="Wifi_off" maskType="ALPHA" x="237" y="286" width="48" height="48" clipsContent="true" variantProperties="" type="INSTANCE">
           <children>
             <Vector id="I36:5;7758:12594" name="Icon" maskType="ALPHA" strokeWeight="3" strokeJoin="ROUND" strokeAlign="CENTER" strokeCap="ROUND" x="1.9999992847442627" y="1.9999992847442627" width="44" height="44" type="VECTOR">

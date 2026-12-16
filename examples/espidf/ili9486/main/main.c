@@ -80,6 +80,7 @@ void app_main(void)
             if (!settled) {
                 lvgl_port_lock(portMAX_DELAY);
                 ui_home_bar_set_value(100, 2000);
+                ui_home_level_slider_set_value(100);   // keep the slider with the bar
                 lvgl_port_unlock();
                 settled = true;
             }

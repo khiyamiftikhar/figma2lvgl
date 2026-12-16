@@ -34,6 +34,13 @@ static struct {
     struct {
         lv_obj_t   *lv_obj;
         ui_style_t  style;
+        int32_t value;
+        int32_t min;
+        int32_t max;
+    } level_slider;
+    struct {
+        lv_obj_t   *lv_obj;
+        ui_style_t  style;
         const lv_image_dsc_t *src;
     } wifi_off;
     struct {
@@ -62,6 +69,15 @@ static struct {
         .style = {
             .box = { .has_bg = true, .bg = 0x7AFF3C },
             .parts = { .has_track_opa = true, .track_opa = 64, .has_indic_bg = true, .indic_bg = 0x7AFF3C, .has_indic_opa = true, .indic_opa = 255 }
+        },
+        .value = 0,
+        .min   = 0,
+        .max   = 100,
+    },
+    .level_slider = {
+        .style = {
+            .box = { .has_bg = true, .bg = 0x3C8CFF },
+            .parts = { .has_track_opa = true, .track_opa = 64, .has_indic_bg = true, .indic_bg = 0x3C8CFF, .has_indic_opa = true, .indic_opa = 255, .has_knob_bg = true, .knob_bg = 0x3C8CFF, .has_knob_radius = true, .knob_radius = LV_RADIUS_CIRCLE, .has_knob_pad = true, .knob_pad = { 0, 0, 0, 0 } }
         },
         .value = 0,
         .min   = 0,
@@ -158,6 +174,16 @@ void ui_home_bar_set_value(int value, uint32_t duration_ms)
     lv_anim_start(&anim);
 }
 
+void ui_home_level_slider_set_value(int32_t value)
+{
+    s_home.level_slider.value = value;
+    if (!s_home.level_slider.lv_obj) {
+        UI_LIFECYCLE_WARN("ui_home_level_slider_set_value: screen not built; value stored");
+        return;
+    }
+    lv_slider_set_value(s_home.level_slider.lv_obj, value, LV_ANIM_OFF);
+}
+
 void ui_home_wifi_off_display(void)
 {
     s_home.wifi_off.src = &wifi_off;
@@ -244,6 +270,16 @@ void ui_home_init(void)
     lv_bar_set_value(s_home.bar.lv_obj, s_home.bar.value, LV_ANIM_OFF);
     ui_apply_style(s_home.bar.lv_obj, UI_CHILD_BAR, &s_home.bar.style);
 
+    /* level_slider (slider) */
+    s_home.level_slider.lv_obj = lv_slider_create(s_home.lv_screen);
+    lv_obj_set_pos(s_home.level_slider.lv_obj, 42, 160);
+    lv_obj_set_size(s_home.level_slider.lv_obj, 241, 16);
+    lv_slider_set_range(s_home.level_slider.lv_obj, s_home.level_slider.min, s_home.level_slider.max);
+    lv_slider_set_value(s_home.level_slider.lv_obj, s_home.level_slider.value, LV_ANIM_OFF);
+    lv_obj_add_event_cb(s_home.level_slider.lv_obj, ui_home_on_level_slider,
+                        LV_EVENT_VALUE_CHANGED, NULL);
+    ui_apply_style(s_home.level_slider.lv_obj, UI_CHILD_SLIDER, &s_home.level_slider.style);
+
     /* wifi_off (image) */
     s_home.wifi_off.lv_obj = lv_image_create(s_home.lv_screen);
     lv_obj_set_pos(s_home.wifi_off.lv_obj, 237, 286);
@@ -284,12 +320,14 @@ void ui_home_deinit(void)
         UI_LIFECYCLE_WARN("ui_home_deinit: refused, it is the active screen; load another first");
         return;
     }
+    s_home.level_slider.value = lv_slider_get_value(s_home.level_slider.lv_obj);
     lv_obj_delete(s_home.lv_screen);   /* frees every child, callback and animation */
     s_home.lv_screen = NULL;
     s_home.time.lv_obj = NULL;
     s_home.welcome.lv_obj = NULL;
     s_home.icon_wifi.lv_obj = NULL;
     s_home.bar.lv_obj = NULL;
+    s_home.level_slider.lv_obj = NULL;
     s_home.wifi_off.lv_obj = NULL;
     s_home.btn_test.lv_obj = NULL;
 }

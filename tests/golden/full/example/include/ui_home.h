@@ -34,6 +34,7 @@ void ui_home_welcome_set_text(const char *text);
 void ui_home_icon_wifi_display(void);
 void ui_home_icon_wifi_hide(void);
 void ui_home_bar_set_value(int value, uint32_t duration_ms);
+void ui_home_level_slider_set_value(int32_t value);
 void ui_home_wifi_off_display(void);
 void ui_home_wifi_off_hide(void);
 void ui_home_btn_test_set_label(const char *text);
@@ -41,6 +42,7 @@ void ui_home_btn_test_set_label(const char *text);
 // ------------------------------
 // EVENT CALLBACKS
 // ------------------------------
+void ui_home_on_level_slider(lv_event_t *e);
 void ui_home_on_btn_test_clicked(lv_event_t *e);
 void ui_home_on_btn_test_long_pressed(lv_event_t *e);
 
