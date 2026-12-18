@@ -20,7 +20,7 @@ if(NOT UI_SRCS)
 endif()
 
 idf_component_register(
-    SRCS main.c ${UI_SRCS}
+    SRCS main.c ui_home_callbacks.c ${UI_SRCS}
     INCLUDE_DIRS "${UI_SRC_DIR}/include"
     PRIV_INCLUDE_DIRS "${UI_SRC_DIR}/priv_include"
     PRIV_REQUIRES ili9486_board lvgl esp_lvgl_port

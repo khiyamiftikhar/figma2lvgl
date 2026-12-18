@@ -277,13 +277,23 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -e . pypng lz4
-      - name: Generate ui_src from the example design
-        run: >
-          python -m figma2lvgl.main
-          -x examples/espidf/ili9486/design/ili9486.xml
-          -i examples/espidf/ili9486/design
-          -d "$RUNNER_TEMP/example" -y
-          --lvgl-tool figma2lvgl/tools/LVGLImage.py
+      - name: Generate ui_src from the example design, with --callbacks
+        run: |
+          set -o pipefail
+          python -m figma2lvgl.main \
+            -x examples/espidf/ili9486/design/ili9486.xml \
+            -i examples/espidf/ili9486/design \
+            -d "$RUNNER_TEMP/example" -y \
+            --lvgl-tool figma2lvgl/tools/LVGLImage.py \
+            --callbacks examples/espidf/ili9486/main 2>&1 | tee "$RUNNER_TEMP/example.log"
+      - name: Every example callback is found, and its stub file is unchanged
+        # main.c defines two; main/ui_home_callbacks.c (created by
+        # --callbacks, then filled in) the slider's. A design change that
+        # adds a callback, or a figma2lvgl that rewrites the file, fails here.
+        run: |
+          grep -Fx "INFO: home: 3 callbacks: 2 found in examples/espidf/ili9486/main/, 1 in ui_home_callbacks.c" "$RUNNER_TEMP/example.log"
+          if grep "^WARNING" "$RUNNER_TEMP/example.log"; then exit 1; fi
+          test -z "$(git status --porcelain -- examples/espidf/ili9486/main)"
       - name: Generate ui_src from the board check design
         run: >
           python -m figma2lvgl.main
